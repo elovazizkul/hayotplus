@@ -110,12 +110,18 @@ export async function fetchLis(ref) {
     signal: AbortSignal.timeout(15000),
     headers: { 'user-agent': 'HayotPlus-site/1.0', accept: 'text/html' },
   });
-  if (r.status === 403 || r.status === 404) return null;
+  // "Topilmadi" sababi logga yoziladi (blank raqami va kalitsiz): kalit rad etildimi yoki sahifa tanilmadimi
+  if (r.status === 403 || r.status === 404) {
+    console.warn(`LIS: ${r.status} — havola rad etildi (kalit notoʻgʻri yoki eskirgan)`);
+    return null;
+  }
   if (!r.ok) throw new Error(`Laboratoriya dasturi javob bermadi: ${r.status}`);
   const html = (await r.text()).slice(0, 2_000_000);
   const lab = parseResultsHtml(html);
   if (lab.groups.length) return { status: 'ready', lab, html };
-  return isPendingPage(html) ? { status: 'pending' } : null;
+  if (isPendingPage(html)) return { status: 'pending' };
+  console.warn(`LIS: sahifa tanilmadi (${html.length} belgi, jadval: ${/table-main/i.test(html) ? 'bor' : 'yoʻq'}) — parser tekshirilsin`);
+  return null;
 }
 
 // Faqat tayyor natijalar (AI izohi uchun): null — topilmadi yoki hali tayyor emas
