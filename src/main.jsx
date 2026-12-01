@@ -5,6 +5,7 @@ import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { applyContent } from './data/hydrate.js';
 import { site, telHref } from './data/site.js';
 import { LangProvider } from './i18n.jsx';
+import { reportVisit } from './visit.js';
 import './index.css';
 
 // Server bazadagi ma'lumotni sahifaga qo'shib beradi
@@ -29,6 +30,9 @@ const isAdmin = /^\/admin(\/|$)/.test(window.location.pathname);
 const isResult = /^\/natija\/?$/.test(window.location.pathname);
 const MiniApp = lazy(() => import('./miniapp/MiniApp.jsx'));
 const isMiniApp = /^\/app\/?$/.test(window.location.pathname); // Telegram Mini App "Mening tahlillarim"
+
+if (isResult) reportVisit('natija');
+else if (window.location.pathname === '/') reportVisit('home');
 
 function CrashScreen() {
   return (

@@ -49,7 +49,7 @@ admin.get('/stats', wrap(async (req, res) => {
   const today = (...metrics) => metrics.reduce((s, m) => s + (totals[m]?.today || 0), 0);
   res.json({
     ...(await repo.stats()),
-    visitorsToday: today('uniq:site'),
+    visitorsToday: today('human:uniq'),
     aiToday: today('ai:new', 'ai:cached'),
     aiReady: Boolean(cfg['ai.api_key']) && cfg['ai.enabled'] === 'true',
     telegramReady: Boolean(cfg['telegram.bot_token'] && cfg['telegram.chat_id']),

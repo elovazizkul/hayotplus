@@ -5,7 +5,7 @@ import { createHmac } from 'node:crypto';
 import { query } from './db.js';
 
 const TODAY = `(now() AT TIME ZONE 'Asia/Tashkent')::date`;
-const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegrambot|curl|wget|python|headless|lighthouse|monitor/i;
+const BOT = /(?<!cu)bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegrambot|curl|wget|python|headless|lighthouse|monitor/i;
 
 // Hisoblagichni oshiradi. Xato bo'lsa sayt ishlashi to'xtamasin — faqat logga yoziladi.
 export function track(metric, n = 1) {
@@ -22,17 +22,33 @@ async function firstToday(scope, mark) {
   return r.rowCount === 1;
 }
 
-// Sahifa ochilishi: page — 'home' yoki 'natija'
-export function trackVisit(req, page) {
+// Faqat haqiqiy domendagi ochilishlar sanaladi (IP-manzil orqali kirganlar — asosan skanerlar)
+const SITE_HOSTS = new Set(['hayotplus.uz', 'www.hayotplus.uz']);
+const PAGES = new Set(['home', 'natija']);
+
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return '';
+  }
+};
+
+// Server sahifa berdi: odam ham, robot ham (texnik so'rovlar bilan birga). Robotlar = open - human.
+export const trackOpen = (page) => track(`open:${page}`);
+
+// Sahifa brauzerda haqiqatan ochildi (src/visit.js yuboradi) — odam deb hisoblanadi.
+export function trackHuman(req, page) {
   const ua = String(req.headers['user-agent'] || '');
-  if (!ua || BOT.test(ua) || req.headers['purpose'] === 'prefetch' || req.headers['sec-purpose']?.includes('prefetch')) return;
-  track(`view:${page}`);
+  if (!PAGES.has(page) || !ua || BOT.test(ua)) return false;
+  if (!SITE_HOSTS.has(req.hostname) || !SITE_HOSTS.has(hostOf(req.headers.origin))) return false;
+  track(`human:${page}`);
   const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tashkent' });
   const mark = createHmac('sha256', process.env.APP_SECRET).update(`${day}|${req.ip}|${ua}`).digest('base64url').slice(0, 22);
-  (async () => {
-    if (await firstToday('site', mark)) track('uniq:site');
-    if (await firstToday(page, mark)) track(`uniq:${page}`);
-  })().catch((err) => console.error('Stats:', err.message));
+  firstToday('human', mark)
+    .then((first) => first && track('human:uniq'))
+    .catch((err) => console.error('Stats:', err.message));
+  return true;
 }
 
 export function purgeVisitMarks() {
@@ -40,7 +56,8 @@ export function purgeVisitMarks() {
 }
 
 export const METRICS = [
-  'view:home', 'uniq:site', 'uniq:home', 'view:natija', 'uniq:natija',
+  'human:uniq', 'human:home', 'human:natija', 'open:home', 'open:natija',
+  'view:home', 'uniq:site', 'uniq:home', 'view:natija', 'uniq:natija', // eski usul (robotlar bilan), endi yozilmaydi
   'results:ok', 'results:notfound', 'results:pending', 'ai:new', 'ai:cached', 'ai:error', 'ai:limit',
   'bot:link', 'bot:start', 'bot:pdf', 'bot:auto', 'bot:updated', 'bot:operator', 'bot:expired', 'bot:pending', 'bot:error',
   'lab:rows', 'bot:deleted', 'bot:summary', 'bot:remind', 'bot:report',

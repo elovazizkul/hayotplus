@@ -23,7 +23,7 @@ import mcp from './mcp.js';
 import interpret, { purgeOldInterpretations } from './interpret.js';
 import botLink from './bot/link.js';
 import miniApp from './bot/app-api.js';
-import { purgeVisitMarks, trackVisit } from './stats.js';
+import { purgeVisitMarks, trackHuman, trackOpen } from './stats.js';
 import { handleChat } from '../api/chat.js';
 import { handleLead } from '../api/lead.js';
 
@@ -112,6 +112,12 @@ app.post('/api/lead', rateLimit({ windowMs: 60000, max: 10 }), json, async (req,
   }
 });
 
+// Sahifa brauzerda ochildi (statistika). Javob doim bir xil: robot sanalgan-sanalmaganini bilmaydi.
+app.post('/api/visit', rateLimit({ windowMs: 60000, max: 60 }), express.json({ limit: '1kb' }), (req, res) => {
+  trackHuman(req, req.body?.page);
+  res.status(204).end();
+});
+
 app.use('/api', json, interpret);
 app.use('/api', json, botLink);
 app.use('/api/app', json, miniApp); // Telegram Mini App "Mening tahlillarim"
@@ -159,8 +165,8 @@ app.get('*', (req, res) => {
     res.removeHeader('X-Frame-Options');
     res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org");
   }
-  if (req.path === '/') trackVisit(req, 'home');
-  else if (/^\/natija\/?$/.test(req.path)) trackVisit(req, 'natija');
+  if (req.path === '/') trackOpen('home');
+  else if (/^\/natija\/?$/.test(req.path)) trackOpen('natija');
   res.end(renderIndex());
 });
 

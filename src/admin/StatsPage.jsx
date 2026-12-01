@@ -5,9 +5,10 @@ import { Alert, PageTitle } from './ui.jsx';
 
 // Har bir kartochka bir yoki bir nechta hisoblagich yig'indisi
 const CARDS = [
-  { id: 'visitors', label: 'Noyob tashrif buyuruvchilar', hint: 'Bir kunda bir odam bir marta sanaladi', metrics: ['uniq:site'] },
-  { id: 'views', label: 'Bosh sahifa ochilishi', hint: 'Har bir ochilish', metrics: ['view:home'] },
-  { id: 'natija', label: '“Natija” sahifasi ochilishi', hint: 'QR skaner sahifasi', metrics: ['view:natija'] },
+  { id: 'visitors', label: 'Odamlar (tashrif buyuruvchilar)', hint: 'Sahifa brauzerda ochilgan. Bir kunda bir odam bir marta; 7 va 30 kun — kunlar yigʻindisi', metrics: ['human:uniq'] },
+  { id: 'views', label: 'Bosh sahifa ochilishi (odamlar)', hint: 'Har bir ochilish', metrics: ['human:home'] },
+  { id: 'natija', label: '“Natija” sahifasi ochilishi (odamlar)', hint: 'QR skaner sahifasi', metrics: ['human:natija'] },
+  { id: 'robots', label: 'Robotlar va boshqalar', hint: 'Sahifa soʻralgan, lekin brauzerda ochilmagan: robotlar, skanerlar, texnik soʻrovlar, IP-manzil orqali', metrics: ['open:home', 'open:natija'], minus: ['human:home', 'human:natija'] },
   { id: 'results', label: 'Natijalar koʻrildi', hint: 'QR/havola orqali natija ochildi', metrics: ['results:ok'] },
   { id: 'ai', label: 'AI izohlar', hint: 'Yangi + takroriy (keshdan)', metrics: ['ai:new', 'ai:cached'] },
   { id: 'aiNew', label: 'AI izoh: yangi', hint: 'n8n/OpenAI ishlatildi', metrics: ['ai:new'] },
@@ -23,6 +24,8 @@ const CARDS = [
   { id: 'botDeleted', label: 'Bot: maʼlumotlarini oʻchirganlar', hint: '/ochirish buyrugʻi', metrics: ['bot:deleted'] },
   { id: 'botPending', label: 'Bot: hali tayyor emas', hint: 'Bemor botda oʻzi tekshirdi, natija hali yoʻq', metrics: ['bot:pending'] },
   { id: 'errors', label: 'Muammolar', hint: 'AI xatosi, kunlik chegara, topilmagan natija, bot xatosi', metrics: ['ai:error', 'ai:limit', 'results:notfound', 'bot:error'] },
+  { id: 'oldVisitors', label: 'Eski hisob: noyob tashriflar (tuzatishgacha)', hint: 'Robotlar ham sanalgan — odamlar soni emas. Endi oʻzgarmaydi', metrics: ['uniq:site'] },
+  { id: 'oldViews', label: 'Eski hisob: sahifa ochilishlari (tuzatishgacha)', hint: 'Bosh sahifa + “Natija”, robotlar bilan', metrics: ['view:home', 'view:natija'] },
 ];
 const PERIODS = [
   { key: 'today', label: 'Bugun' },
@@ -31,10 +34,14 @@ const PERIODS = [
   { key: 'total', label: 'Jami' },
 ];
 
-const sum = (obj, metrics) => metrics.reduce((s, m) => s + (Number(obj?.[m]) || 0), 0);
+// get(metrika) → son; minus — ayiriladigan metrikalar (robotlar = hammasi − odamlar)
+const sum = (get, { metrics, minus = [] }) => {
+  const add = (list) => list.reduce((s, m) => s + (Number(get(m)) || 0), 0);
+  return Math.max(0, add(metrics) - add(minus));
+};
 
 function Chart({ days, card }) {
-  const values = days.map((d) => sum(d, card.metrics));
+  const values = days.map((d) => sum((m) => d[m], card));
   const max = Math.max(1, ...values);
   return (
     <div className="rounded-xl border border-outline-variant bg-white p-4">
@@ -97,7 +104,7 @@ export default function StatsPage() {
                 </td>
                 {PERIODS.map((p) => (
                   <td key={p.key} className="px-4 py-2.5 text-right text-base font-bold text-on-surface">
-                    {c.metrics.reduce((s, m) => s + (data.totals[m]?.[p.key] || 0), 0)}
+                    {sum((m) => data.totals[m]?.[p.key], c)}
                   </td>
                 ))}
               </tr>
