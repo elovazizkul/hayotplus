@@ -1,7 +1,7 @@
 // Sifat nazorati: bemorga ketgan blankning ISM-FAMILIYASIZ nusxasi xodimlarning yopiq guruhiga (alohida admin-bot).
 // Guruhda tugma yo'q — faqat fayl (egasi qarori).
 // Qoidalar:
-//  - bemor xabardor qilinadi, "nusxa yuborilmasin" desa (bot_users.copy_optout) yuborilmaydi; guruh yopiq bo'lishi shart;
+//  - bemor xabardor qilinadi (o'chirib qo'yish tugmasi yo'q — egasi qarori); guruh yopiq bo'lishi shart;
 //  - ism topilmasa yoki yashirilganiga ishonch bo'lmasa, nusxa YUBORILMAYDI;
 //  - bemorning o'z PDF'iga hech qachon xalaqit bermaydi: har qanday xato shu yerda qoladi;
 //  - KEEP_HOURS dan keyin guruhdan o'chiriladi (Telegram 48 soatdan keyin o'chirishga ruxsat bermasligi mumkin).
@@ -102,11 +102,11 @@ async function post({ telegramId, orderId, lisId, kind }, send) {
   const { rows: [row] } = await query(
     `INSERT INTO bot_copies (telegram_id, order_id, lis_id, kind, chat_id, delete_after)
      SELECT u.telegram_id, $2::bigint, $3::text, $4::text, $5::bigint, now() + make_interval(hours => $6::int) FROM bot_users u
-     WHERE u.telegram_id = $1 AND ($4::text = 'feedback' OR NOT u.copy_optout)
+     WHERE u.telegram_id = $1
      RETURNING id`,
     [telegramId, orderId, lisId, kind, chatId, KEEP_HOURS],
   );
-  if (!row) return false; // bemor nusxani o'chirib qo'ygan
+  if (!row) return false; // bemor /ochirish qilgan
   try {
     const msg = await send(chatId);
     await query("UPDATE bot_copies SET status = 'sent', message_id = $2 WHERE id = $1", [row.id, msg.message_id]);
@@ -128,8 +128,6 @@ export async function copyPdf({ order, html, render, n, date, kind }) {
       track('copy:error');
       return;
     }
-    const { rows: [u] } = await query('SELECT copy_optout FROM bot_users WHERE telegram_id = $1', [order.telegram_id]);
-    if (!u || u.copy_optout) return;
     const pdf = await render(hidden);
     const caption = `📄 Nusxa — blank №${n}${date ? `, sana: ${date}` : ''}\n${KINDS[kind]}\n\nIsm-familiya yashirilgan. ${KEEP_HOURS} soatdan keyin oʻchadi.`;
     const sent = await post({ telegramId: order.telegram_id, orderId: order.id, lisId: order.lis_id, kind }, (chat) =>
@@ -152,13 +150,9 @@ export async function notifyFeedback(f, text) {
   }
 }
 
-// Bemor hammasini o'chirdi yoki "nusxa yuborilmasin" dedi (faqat PDF nusxalari). c — tranzaksiya
-export const forgetCopies = (c, telegramId, { all = false } = {}) =>
-  c.query(
-    `UPDATE bot_copies SET delete_after = now()${all ? ", telegram_id = NULL, order_id = NULL, lis_id = ''" : ''}
-     WHERE telegram_id = $1 ${all ? '' : "AND kind <> 'feedback'"}`,
-    [telegramId],
-  );
+// Bemor /ochirish qildi: guruhdagi nusxalar va baho xabarlari darhol o'chiriladi, bog'lanish uziladi. c — tranzaksiya
+export const forgetCopies = (c, telegramId) =>
+  c.query("UPDATE bot_copies SET delete_after = now(), telegram_id = NULL, order_id = NULL, lis_id = '' WHERE telegram_id = $1", [telegramId]);
 
 // Muddati kelgan xabarlarni guruhdan o'chirish. Nusxa yuborish o'chirilgan bo'lsa ham ishlaydi.
 let sweeping = false;

@@ -1,11 +1,9 @@
 -- Sinov rejimida sifat nazorati (egasi so'ragan): bemorga yuborilgan blank PDF nusxasi xodimlarning yopiq guruhiga
--- alohida admin-bot orqali, ISM-FAMILIYASIZ boradi (egasi qarori). Rozilik so'ralmaydi — bemor xabardor qilinadi
--- (rozilik matni, PDF izohi, bir martalik xabar) va istamasa o'chirib qo'yadi. 40 soatdan keyin guruhdan o'chiriladi.
+-- alohida admin-bot orqali, ISM-FAMILIYASIZ boradi (egasi qarori). Rozilik so'ralmaydi, bemor faqat xabardor qilinadi
+-- (rozilik matni, PDF izohi, bir martalik xabar). 40 soatdan keyin guruhdan o'chiriladi.
 -- PDF, ism va telefon bazaga yozilmaydi.
 ALTER TABLE bot_users
-  ADD COLUMN copy_optout      boolean NOT NULL DEFAULT false, -- bemor "nusxa yuborilmasin" degan
-  ADD COLUMN copy_optout_at   timestamptz,
-  ADD COLUMN copy_notified_at timestamptz;                    -- nusxa haqida xabar ko'rgan vaqt
+  ADD COLUMN copy_notified_at timestamptz; -- nusxa haqida xabar ko'rgan vaqt
 
 -- Guruhga yuborilgan xabarlar. Bemor /ochirish qilsa, qator qoladi (xabarni o'chirib ulgurish uchun), lekin
 -- bemor va blank bilan bog'lanishi uziladi.

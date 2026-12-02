@@ -41,7 +41,7 @@ export const SETTINGS = [
   { key: 'bot.quiet_to', group: 'bot', label: 'Tungi tinchlik: soat nechagacha', type: 'int', default: '7' },
 
   // Sifat nazorati (server/bot/copy.js). MCP bu guruhni koʻrmaydi va oʻzgartira olmaydi: nusxalarda bemor maʼlumoti bor
-  { key: 'copy.enabled', group: 'copy', label: 'PDF nusxalari (ism-familiyasiz) xodimlar guruhiga yuborilsin', type: 'bool', default: 'false', hint: 'Bemor shartlarda va PDF izohida xabardor qilinadi, istamasa oʻchirib qoʻyadi. Ism topilmasa nusxa yuborilmaydi. Nusxalar 40 soatdan keyin guruhdan oʻchiriladi.' },
+  { key: 'copy.enabled', group: 'copy', label: 'PDF nusxalari (ism-familiyasiz) xodimlar guruhiga yuborilsin', type: 'bool', default: 'false', hint: 'Bemor shartlarda va PDF izohida xabardor qilinadi. Ism topilmasa nusxa yuborilmaydi. Nusxalar 40 soatdan keyin guruhdan oʻchiriladi.' },
   { key: 'copy.feedback', group: 'copy', label: 'Ertasi kuni bemordan baho soʻralsin (1–5)', type: 'bool', default: 'false', hint: 'Soat 10–20 orasida, bir odamdan 14 kunda koʻpi bilan bir marta. Javoblar: “Bemor baholari” boʻlimi va guruh.' },
   { key: 'copy.token', group: 'copy', label: 'Admin-bot tokeni', type: 'secret', hint: '@BotFather → /newbot. Alohida yangi bot: natijalar boti ham, arizalar boti ham emas.' },
   { key: 'copy.chat_id', group: 'copy', label: 'Guruh ID', type: 'text', hint: 'Yopiq guruh oching, admin-botni qoʻshing va guruhda /id deb yozing. Guruhda faqat natijalarni solishtiradigan xodimlar boʻlsin. Bot oʻz xabarlarini oʻchira olishi uchun uni guruhda admin qiling.' },

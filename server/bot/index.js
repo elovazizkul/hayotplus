@@ -60,30 +60,18 @@ const appButton = (lang) => [[{ text: say('openApp', lang), web_app: { url: `${s
 
 const copyTerms = (lang) => say('copyTerms', lang, { h: KEEP_HOURS });
 
-const stopButton = (lang) => [[{ text: say('copyStop', lang), callback_data: 'cc:n' }]];
-
 // Nusxa haqida: avvaldan foydalanayotganlarga bir marta, PDF yuborilgandan keyin (rozilik so'ralmaydi — xabar beriladi)
 async function notifyCopies(chatId, telegramId, lang) {
   if (!copyActive()) return;
   const { rows: [u] } = await query(
-    'UPDATE bot_users SET copy_notified_at = now() WHERE telegram_id = $1 AND NOT copy_optout AND copy_notified_at IS NULL RETURNING 1',
+    'UPDATE bot_users SET copy_notified_at = now() WHERE telegram_id = $1 AND copy_notified_at IS NULL RETURNING 1',
     [telegramId],
   );
-  if (u) await tg.send(chatId, say('copyNotice', lang, { terms: copyTerms(lang) }), stopButton(lang));
+  if (u) await tg.send(chatId, say('copyNotice', lang, { terms: copyTerms(lang) }));
 }
 
 // PDF izohi oxiriga: nusxa yuborilsa — shu haqida bir qator
-async function copyNote(telegramId, lang) {
-  if (!copyActive()) return '';
-  const { rows: [u] } = await query('SELECT copy_optout FROM bot_users WHERE telegram_id = $1', [telegramId]);
-  return u && !u.copy_optout ? say('copyNote', lang, { h: KEEP_HOURS }) : '';
-}
-
-const stopCopies = (telegramId) =>
-  tx(async (c) => {
-    await c.query('UPDATE bot_users SET copy_optout = true, copy_optout_at = now() WHERE telegram_id = $1', [telegramId]);
-    await forgetCopies(c, telegramId);
-  });
+const copyNote = (lang) => (copyActive() ? say('copyNote', lang, { h: KEEP_HOURS }) : '');
 
 async function langOf(from) {
   const { rows } = await query('SELECT lang FROM bot_users WHERE telegram_id = $1', [from.id]);
@@ -210,7 +198,7 @@ async function checkOrder(chatId, order, lang, manual) {
   }
   const n = page.lab.number || ref.id;
   const head = changed ? say('updated', lang) : !delivered && !manual ? say('readyAuto', lang) : '';
-  const caption = head + say('caption', lang, { n, d: page.lab.date ? say('date', lang, { d: page.lab.date }) : '', phone: info.phone }) + (await copyNote(order.telegram_id, lang));
+  const caption = head + say('caption', lang, { n, d: page.lab.date ? say('date', lang, { d: page.lab.date }) : '', phone: info.phone }) + copyNote(lang);
   await tg.sendPdf(chatId, pdf, `HayotPlus-${n}.pdf`, caption, appButton(lang));
 
   const deliveredAt = order.delivered_at || new Date();
@@ -327,7 +315,7 @@ async function sendBlank(job) {
   if (page?.status !== 'ready') return tg.send(chatId, say('notFound', o.lang, info));
   const pdf = await renderPdf(page.html);
   const n = page.lab.number || ref.id;
-  const caption = say('caption', o.lang, { n, d: page.lab.date ? say('date', o.lang, { d: page.lab.date }) : '', phone: info.phone }) + (await copyNote(job.telegram_id, o.lang));
+  const caption = say('caption', o.lang, { n, d: page.lab.date ? say('date', o.lang, { d: page.lab.date }) : '', phone: info.phone }) + copyNote(o.lang);
   await tg.sendPdf(chatId, pdf, `HayotPlus-${n}.pdf`, caption);
   track('bot:pdf');
   copyPdf({ order: { ...o, telegram_id: job.telegram_id }, html: page.html, render: renderPdf, n, date: page.lab.date, kind: 'resend' });
@@ -437,7 +425,7 @@ async function runJobs() {
 // Bemor o'z ma'lumotlarini butunlay o'chiradi: blanklar, raqamlar (CASCADE), profillar, rozilik
 function deleteUser(telegramId) {
   return tx(async (c) => {
-    await forgetCopies(c, telegramId, { all: true }); // guruhdagi nusxalar va baho xabarlari ham o'chadi
+    await forgetCopies(c, telegramId); // guruhdagi nusxalar va baho xabarlari ham o'chadi
     await c.query('DELETE FROM bot_links WHERE telegram_id = $1', [telegramId]);
     await c.query('DELETE FROM bot_users WHERE telegram_id = $1', [telegramId]);
   });
@@ -493,9 +481,7 @@ async function onMessage(msg) {
   }
   if (/^\/(shartlar|terms)(@\w+)?$/i.test(String(msg.text || '').trim())) {
     const lang = await langOf(msg.from);
-    const { rows: [u] } = await query('SELECT copy_optout FROM bot_users WHERE telegram_id = $1', [msg.from.id]);
-    const copies = copyActive() && !u?.copy_optout;
-    return tg.send(chatId, say('beta', lang, siteInfo()) + (copies ? `\n\n${copyTerms(lang)}` : ''), copies && u ? stopButton(lang) : undefined);
+    return tg.send(chatId, say('beta', lang, siteInfo()) + (copyActive() ? `\n\n${copyTerms(lang)}` : ''));
   }
   const start = String(msg.text || '').trim().match(/^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{20,64})$/);
   if (!start && (await onFeedbackText(tg, msg, await langOf(msg.from)))) return null;
@@ -552,12 +538,6 @@ async function onCallback(cb) {
     return tg.send(chat.id, say('deleted', lang));
   }
 
-  if (data === 'cc:n') {
-    await done();
-    await stopCopies(cb.from.id);
-    sweepCopies();
-    return tg.send(chat.id, say('copyDeclined', lang));
-  }
   if (await onFeedbackButton(tg, cb, lang, siteInfo().phone)) return null;
 
   // Eslatmani o'chirish: ro:<profil>:<ko'rsatkich>

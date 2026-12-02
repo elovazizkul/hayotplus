@@ -73,10 +73,10 @@ export const T = {
     ru: 'Мы пришлём результаты анализов Hayot Plus в этот чат файлом PDF. Файл хранится на серверах Telegram.\n\n{beta}\n\nНажимая «Согласен(на)», вы подтверждаете, что ознакомились с этими условиями и согласны с ними. Посмотреть условия в любой момент: /shartlar',
   },
   // Nusxa yuborish yoqilgan bo'lsagina ko'rsatiladi (server/bot/copy.js). {h} — necha soatdan keyin o'chirilishi.
-  // Rozilik so'ralmaydi — xabardor qilinadi (egasi qarori); istamasa /shartlar orqali o'chiradi.
+  // Rozilik so'ralmaydi va o'chirib qo'yish tugmasi yo'q — faqat xabardor qilinadi (egasi qarori).
   copyTerms: {
-    uz: '📄 Sifat nazorati: sinov rejimida sizga yuborilgan blankning nusxasi ism-familiyasiz sifat nazorati uchun laboratoriya xodimlarining yopiq Telegram guruhiga ham yuboriladi. Nusxa guruhdan {h} soatdan keyin oʻchiriladi. Istamasangiz: /shartlar → «Nusxa yuborilmasin».',
-    ru: '📄 Контроль качества: в тестовом режиме копия отправленного вам бланка без ФИО направляется также в закрытую Telegram-группу сотрудников лаборатории для контроля качества. Копия удаляется из группы через {h} часов. Если не хотите: /shartlar → «Не отправлять копии».',
+    uz: '📄 Sifat nazorati: sinov rejimida sizga yuborilgan blankning ism-familiyasiz nusxasi laboratoriya xodimlarining yopiq Telegram guruhiga ham yuboriladi. Nusxa guruhdan {h} soatdan keyin oʻchiriladi.',
+    ru: '📄 Контроль качества: в тестовом режиме копия отправленного вам бланка без ФИО направляется также в закрытую Telegram-группу сотрудников лаборатории. Копия удаляется из группы через {h} часов.',
   },
   // Avvaldan foydalanayotganlarga bir marta (PDF dan keyin)
   copyNotice: { uz: '{terms}', ru: '{terms}' },
@@ -84,11 +84,6 @@ export const T = {
   copyNote: {
     uz: '\n\n📄 Ism-familiyasiz nusxa sifat nazorati uchun xodimlarga yuboriladi ({h} soatdan keyin oʻchadi).',
     ru: '\n\n📄 Копия без ФИО направляется сотрудникам для контроля качества (удаляется через {h} ч).',
-  },
-  copyStop: { uz: '🚫 Nusxa yuborilmasin', ru: '🚫 Не отправлять копии' },
-  copyDeclined: {
-    uz: 'Yaxshi, nusxa endi yuborilmaydi. Avval yuborilganlari guruhdan oʻchiriladi. PDF natijalar sizga avvalgidek keladi.',
-    ru: 'Хорошо, копии больше отправляться не будут. Отправленные ранее будут удалены из группы. PDF с результатами будут приходить вам, как и раньше.',
   },
   fbAsk: {
     uz: 'Yaqinda №{n} blank natijasini shu bot orqali oldingiz. Xizmat qanday ishladi? Baholang (5 — aʼlo).\n\nJavobingizni laboratoriya xodimlari koʻradi.',
