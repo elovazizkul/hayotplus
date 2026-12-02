@@ -19,6 +19,9 @@ const res = (name, op) => {
   return r;
 };
 
+// onlyFields: tavsifda yo'q ustunlar (Telegram ID va h.k.) bazadan umuman o'qilmaydi
+const columnsOf = (r) => (r.onlyFields ? r.fields.map((f) => f.name).join(', ') : '*');
+
 const checkId = (r, id) => {
   if (r.numericId && !/^\d+$/.test(String(id))) throw new ApiError(400, 'ID raqam boʻlishi kerak');
   return id;
@@ -184,7 +187,7 @@ export async function list(name, params = {}) {
 
   const total = (await query(`SELECT COUNT(*) AS n FROM ${table} ${whereSql}`, values)).rows[0].n;
   const { rows } = await query(
-    `SELECT * FROM ${table} ${whereSql} ORDER BY ${sort} ${dir}, id ASC LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
+    `SELECT ${columnsOf(r)} FROM ${table} ${whereSql} ORDER BY ${sort} ${dir}, id ASC LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
     values,
   );
   return { items: rows, total, page, pageSize, pages: Math.max(Math.ceil(total / pageSize), 1) };
@@ -193,7 +196,7 @@ export async function list(name, params = {}) {
 export async function get(name, id) {
   const r = res(name, 'get');
   checkId(r, id);
-  const { rows } = await query(`SELECT * FROM ${tableOf(name)} WHERE id = $1`, [id]);
+  const { rows } = await query(`SELECT ${columnsOf(r)} FROM ${tableOf(name)} WHERE id = $1`, [id]);
   if (!rows[0]) throw new ApiError(404, 'Yozuv topilmadi');
   return rows[0];
 }

@@ -288,6 +288,50 @@ export const resources = {
     ],
   },
 
+  // Ikkalasi ham faqat oʻqiladi: bemor /ochirish qilganda nusxasi oʻzgarishlar tarixida qolmasin
+  bot_feedback: {
+    label: 'Bemor baholari (bot)',
+    ops: ['list', 'get'],
+    numericId: true,
+    private: true, // bemor yozgan izoh
+    onlyFields: true,
+    sort: 'created_at',
+    dir: 'desc',
+    search: ['lis_id', 'comment'],
+    fields: [
+      { name: 'id', label: '№', type: 'int', readOnly: true },
+      { name: 'created_at', label: 'Soʻralgan', type: 'datetime', readOnly: true, list: true, filter: true },
+      { name: 'lis_id', label: 'Blank raqami', type: 'text', readOnly: true, list: true },
+      { name: 'rating', label: 'Baho (1–5)', type: 'int', readOnly: true, list: true, filter: true },
+      { name: 'comment', label: 'Izoh', type: 'textarea', readOnly: true, list: true },
+      { name: 'answered_at', label: 'Javob bergan', type: 'datetime', readOnly: true, list: true },
+    ],
+  },
+
+  bot_copies: {
+    label: 'PDF nusxalari (guruh)',
+    ops: ['list', 'get'],
+    numericId: true,
+    private: true,
+    onlyFields: true,
+    sort: 'created_at',
+    dir: 'desc',
+    search: ['lis_id'],
+    fields: [
+      { name: 'id', label: '№', type: 'int', readOnly: true },
+      { name: 'created_at', label: 'Yuborilgan', type: 'datetime', readOnly: true, list: true, filter: true },
+      { name: 'lis_id', label: 'Blank raqami', type: 'text', readOnly: true, list: true },
+      { name: 'kind', label: 'Turi', type: 'select', readOnly: true, list: true, filter: true, options: [
+        { value: 'auto', label: 'Avtomatik' }, { value: 'manual', label: 'Bemor soʻradi' }, { value: 'updated', label: 'Yangilandi' },
+        { value: 'resend', label: 'Ilovadan qayta' }, { value: 'feedback', label: 'Baho xabari' },
+      ] },
+      { name: 'status', label: 'Holati', type: 'select', readOnly: true, list: true, filter: true, options: [
+        { value: 'sending', label: 'Yuborilmoqda' }, { value: 'sent', label: 'Guruhda' }, { value: 'deleted', label: 'Guruhdan oʻchirildi' },
+        { value: 'failed', label: 'Yuborilmadi' }, { value: 'stuck', label: 'Qoʻlda oʻchirish kerak' },
+      ] },
+    ],
+  },
+
   audit: {
     label: 'Oʻzgarishlar tarixi',
     table: 'audit_log',

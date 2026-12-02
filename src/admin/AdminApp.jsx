@@ -23,6 +23,9 @@ const NAV = [
   { id: 'site', label: 'Sayt sozlamalari', icon: 'tune' },
   { id: 'integrations', label: 'AI, Telegram, n8n', icon: 'smart_toy' },
   { id: 'bot', label: 'Natijalar boti', icon: 'send' },
+  { id: 'copies', label: 'Nusxa va baholar', icon: 'fact_check' },
+  { id: 'bot_copies', icon: 'file_copy' },
+  { id: 'bot_feedback', icon: 'star' },
   { id: 'lab_analytes', icon: 'science' },
   { id: 'mcp', label: 'MCP (Claude)', icon: 'hub' },
   { id: 'audit', icon: 'history' },
@@ -232,6 +235,15 @@ export default function AdminApp() {
               subtitle="Bemorlar uchun alohida bot: saytdagi “Telegram’ga yuborish” tugmasi orqali natijani PDF qilib yuboradi. Token shifrlangan holda saqlanadi."
               groups={['bot']}
               tests={[{ path: '/test/bot', label: 'Botni tekshirish' }]}
+            />
+          )}
+          {page === 'copies' && (
+            <SettingsPage
+              key="copies"
+              title="PDF nusxalari va bemor bahosi"
+              subtitle="Sinov rejimida sifat nazorati: bemorga ketgan blankning ism-familiyasiz nusxasi xodimlarning yopiq guruhiga boradi. Faylda tugʻilgan yil va natijalar bor — guruhga faqat solishtiradigan xodimlarni qoʻshing."
+              groups={['copy']}
+              tests={[{ path: '/test/copy', label: 'Guruhni tekshirish' }]}
             />
           )}
           {page === 'mcp' && <McpPage />}

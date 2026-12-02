@@ -11,6 +11,8 @@ import { randomToken, rateLimit, sha256 } from './security.js';
 import { askClaude } from '../api/chat.js';
 import { askN8n } from './interpret.js';
 import { siteStats } from './stats.js';
+import { checkCopy, copyChat } from './bot/copy.js';
+import { createTelegram } from './bot/telegram.js';
 import { botReady, botUsername } from './bot/link.js';
 
 const ACTOR = 'admin';
@@ -122,6 +124,22 @@ admin.post('/test/bot', wrap(async (req, res) => {
   }
   const state = botReady(cfg) ? 'yoqilgan, saytda tugma koʻrinadi' : 'oʻchirilgan — “yoqilgan” belgisini qoʻying';
   res.json({ ok: true, reply: `@${data.result.username} — ${state}`, model: 'Telegram' });
+}));
+
+// PDF nusxalari: token alohidami, guruh yopiqmi; guruhga sinov xabari (bemor ma'lumotisiz)
+admin.post('/test/copy', wrap(async (req, res) => {
+  const cfg = await getConfig();
+  const error = await checkCopy(cfg);
+  if (error) return res.status(400).json({ error });
+  const api = createTelegram(cfg['copy.token']);
+  try {
+    await api.send(copyChat(cfg), '✅ Hayot Plus: nusxalar shu guruhga keladi. Bu sinov xabari.');
+    const me = await api.getMe();
+    const state = cfg['copy.enabled'] === 'true' ? 'nusxa yuborish yoqilgan' : 'guruh mos, lekin nusxa yuborish hali yoqilmagan';
+    res.json({ ok: true, reply: `@${me.username} — ${state}`, model: 'Telegram' });
+  } catch (err) {
+    res.status(400).json({ error: `Telegram rad etdi: ${err.message}` });
+  }
 }));
 
 // Namuna natijalar bilan (bemor ma'lumotisiz) n8n ni tekshiradi

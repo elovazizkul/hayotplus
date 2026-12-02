@@ -173,7 +173,7 @@ function buildServer(token) {
       inputSchema: { values: z.record(z.string()) },
     },
     safe(async ({ values }) => {
-      const changed = await updateSettings(values, actor, { allowed: (s) => s.type !== 'secret' });
+      const changed = await updateSettings(values, actor, { allowed: (s) => s.type !== 'secret' && s.group !== 'copy' });
       await refreshContent();
       return { changed };
     }),

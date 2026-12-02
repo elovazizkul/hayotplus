@@ -60,6 +60,7 @@ export const METRICS = [
   'view:home', 'uniq:site', 'uniq:home', 'view:natija', 'uniq:natija', // eski usul (robotlar bilan), endi yozilmaydi
   'results:ok', 'results:notfound', 'results:pending', 'ai:new', 'ai:cached', 'ai:error', 'ai:limit',
   'bot:link', 'bot:start', 'bot:pdf', 'bot:auto', 'bot:updated', 'bot:operator', 'bot:expired', 'bot:pending', 'bot:error',
+  'copy:sent', 'copy:error', 'fb:asked', 'fb:answer',
   'lab:rows', 'bot:deleted', 'bot:summary', 'bot:remind', 'bot:report',
 ];
 
