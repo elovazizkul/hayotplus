@@ -84,3 +84,5 @@ export const GUIDE = {
 // Bot va sayt uchun: listovka rasmlari va PDF manzillari (public/guide/, scripts/gen-guide.mjs yasaydi)
 export const guideImages = (lang) => [1, 2].map((n) => `/guide/guide-${lang === 'ru' ? 'ru' : 'uz'}-${n}.png?v=${GUIDE.version}`);
 export const guidePdf = (lang) => `/guide/hayot-plus-med-qollanma-${lang === 'ru' ? 'ru' : 'uz'}.pdf?v=${GUIDE.version}`;
+// A4 (albom): ikkala tomon bitta varaqda — oddiy printerda chop etish uchun
+export const guidePdfA4 = (lang) => `/guide/hayot-plus-med-qollanma-a4-${lang === 'ru' ? 'ru' : 'uz'}.pdf?v=${GUIDE.version}`;

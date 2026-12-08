@@ -368,7 +368,8 @@ export const ui = {
   guide: {
     title: { uz: 'Qanday foydalaniladi', ru: 'Как пользоваться' },
     openScanner: { uz: 'QR-kodni skanerlash', ru: 'Сканировать QR-код' },
-    download: { uz: 'Listovkani yuklab olish (PDF)', ru: 'Скачать листовку (PDF)' },
+    download: { uz: 'Listovka A5 (PDF, tipografiya uchun)', ru: 'Листовка A5 (PDF, для типографии)' },
+    downloadA4: { uz: 'Bitta A4 varaqda (PDF, printer uchun)', ru: 'На одном листе A4 (PDF, для принтера)' },
     questions: { uz: 'Savollar boʻlsa, laboratoriyaga qoʻngʻiroq qiling:', ru: 'Есть вопросы — позвоните в лабораторию:' },
   },
 };

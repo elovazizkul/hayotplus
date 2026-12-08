@@ -46,6 +46,27 @@ try {
     if (pages !== 2) throw new Error(`${lang}: PDF ${pages} betli boʻldi, 2 ta kerak`);
     console.log(`${lang}: 2 ta rasm va PDF tayyor`);
   }
+
+  // A4 (albom): ikkala tomon bitta varaqda yonma-yon, asl oʻlchamda. Bir tomonlama chop etib, oʻrtasidan buklanadi yoki kesiladi.
+  const a4 = await browser.newPage();
+  await a4.goto(pathToFileURL(leaflet).href, { waitUntil: 'networkidle0', timeout: 60000 });
+  await a4.evaluate(() => document.fonts.ready);
+  await a4.addStyleTag({
+    content: `@page { size: A4 landscape; margin: 0; }
+      @media print {
+        .sheets-wrapper { display: flex !important; flex-direction: row !important; justify-content: center !important; }
+        .a5-scale-wrap { break-after: auto !important; page-break-after: auto !important; }
+        .a5-scale-wrap + .a5-scale-wrap .a5-sheet { border-left: 0.3mm dashed #9ccfc8 !important; } /* buklash / kesish chizigʻi */
+      }`,
+  });
+  for (const lang of ['uz', 'ru']) {
+    await a4.evaluate((l) => setLanguage(l), lang);
+    await a4.evaluate(() => document.fonts.ready);
+    const pdf = await a4.pdf({ path: `${out}hayot-plus-med-qollanma-a4-${lang}.pdf`, preferCSSPageSize: true, printBackground: true });
+    const pages = Number(Buffer.from(pdf).toString('latin1').match(/\/Count\s+(\d+)/)?.[1]);
+    if (pages !== 1) throw new Error(`${lang}: A4 PDF ${pages} betli boʻldi, 1 ta kerak`);
+    console.log(`${lang}: A4 PDF tayyor`);
+  }
 } finally {
   await browser.close();
 }

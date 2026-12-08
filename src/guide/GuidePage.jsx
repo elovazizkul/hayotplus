@@ -5,7 +5,7 @@ import Icon from '../components/Icon.jsx';
 import { LangSwitch } from '../components/Header.jsx';
 import { ui, useLang } from '../i18n.jsx';
 import { site, telHref } from '../data/site.js';
-import { GUIDE, guidePdf } from '../data/guide.js';
+import { GUIDE, guidePdf, guidePdfA4 } from '../data/guide.js';
 
 const g = ui.guide;
 
@@ -102,12 +102,16 @@ export default function GuidePage() {
           </ul>
         </section>
 
+        <a href="/natija" className="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 font-ui text-label-lg text-on-primary">
+          <Icon name="qr_code_scanner" />
+          {t(g.openScanner)}
+        </a>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <a href="/natija" className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 font-ui text-label-lg text-on-primary">
-            <Icon name="qr_code_scanner" />
-            {t(g.openScanner)}
+          <a href={guidePdfA4(lang)} download className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-surface-container px-5 py-3.5 text-center font-ui text-label-lg text-primary">
+            <Icon name="download" />
+            {t(g.downloadA4)}
           </a>
-          <a href={guidePdf(lang)} download className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-surface-container px-5 py-3.5 font-ui text-label-lg text-primary">
+          <a href={guidePdf(lang)} download className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-surface-container px-5 py-3.5 text-center font-ui text-label-lg text-primary">
             <Icon name="download" />
             {t(g.download)}
           </a>
