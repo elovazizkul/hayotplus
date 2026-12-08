@@ -362,6 +362,14 @@ export const ui = {
     },
     questions: { uz: 'Savollar boʻlsa, laboratoriyaga qoʻngʻiroq qiling:', ru: 'Есть вопросы — позвоните в лабораторию:' },
     another: { uz: 'Boshqa natijani ochish', ru: 'Открыть другой результат' },
+    howItWorks: { uz: 'Qanday ishlaydi? Qoʻllanma', ru: 'Как это работает? Инструкция' },
+  },
+  // /yordam — qoʻllanma (matnning asosiy qismi src/data/guide.js da)
+  guide: {
+    title: { uz: 'Qanday foydalaniladi', ru: 'Как пользоваться' },
+    openScanner: { uz: 'QR-kodni skanerlash', ru: 'Сканировать QR-код' },
+    download: { uz: 'Listovkani yuklab olish (PDF)', ru: 'Скачать листовку (PDF)' },
+    questions: { uz: 'Savollar boʻlsa, laboratoriyaga qoʻngʻiroq qiling:', ru: 'Есть вопросы — позвоните в лабораторию:' },
   },
 };
 
@@ -371,6 +379,9 @@ const LangContext = createContext(null);
 const STORAGE_KEY = 'hayot-lang';
 
 function readSavedLang() {
+  // Botdan kelgan havola: /yordam?lang=ru
+  const fromLink = new URLSearchParams(window.location.search).get('lang');
+  if (fromLink === 'ru' || fromLink === 'uz') return fromLink;
   try {
     const v = localStorage.getItem(STORAGE_KEY);
     return v === 'ru' || v === 'uz' ? v : 'uz';

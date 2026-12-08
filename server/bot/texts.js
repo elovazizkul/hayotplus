@@ -8,8 +8,13 @@ export const T = {
     ru: '⚠️ Важно: сервис работает в тестовом режиме\n\nЭтот бот и приложение «Мои анализы» работают в тестовом режиме, бесплатно и «как есть». Данные переносятся из лабораторной программы автоматически, поэтому в них возможны ошибки, пропуски, задержки и несовпадения.\n\n• Официальный результат — оригинальный бланк, выданный лабораторией (на бумаге, с подписью и печатью). При расхождении верными считаются данные оригинального бланка.\n• Всегда сверяйте цифры, единицы измерения и нормы с оригинальным бланком.\n• Бот, приложение, графики и отчёты не являются медицинским документом, не ставят диагноз и не заменяют консультацию врача. Решения о лечении принимайте только вместе с врачом, на основании оригинального бланка.\n• Если заметили несовпадение, сообщите нам: {phone}',
   },
   hello: {
-    uz: 'Assalomu alaykum! Bu Hayot Plus laboratoriyasining natijalar boti.\n\nNatijani olish uchun kvitansiyadagi QR-kodni saytda skanerlang va «Telegram’ga yuborish» tugmasini bosing:\n{site}\n\nSavollar boʻlsa: {phone}\nFoydalanish shartlari: /shartlar\nMaʼlumotlaringizni oʻchirish: /ochirish',
-    ru: 'Здравствуйте! Это бот результатов лаборатории Hayot Plus.\n\nЧтобы получить результаты, отсканируйте QR-код с квитанции на сайте и нажмите «Отправить в Telegram»:\n{site}\n\nЕсли есть вопросы: {phone}\nУсловия использования: /shartlar\nУдалить ваши данные: /ochirish',
+    uz: 'Assalomu alaykum! Bu Hayot Plus laboratoriyasining natijalar boti.\n\nNatijani olish uchun kvitansiyadagi QR-kodni saytda skanerlang va «Telegram’ga yuborish» tugmasini bosing:\n{site}\n\nSavollar boʻlsa: {phone}\nQoʻllanma: /yordam\nFoydalanish shartlari: /shartlar\nMaʼlumotlaringizni oʻchirish: /ochirish',
+    ru: 'Здравствуйте! Это бот результатов лаборатории Hayot Plus.\n\nЧтобы получить результаты, отсканируйте QR-код с квитанции на сайте и нажмите «Отправить в Telegram»:\n{site}\n\nЕсли есть вопросы: {phone}\nИнструкция: /yordam\nУсловия использования: /shartlar\nУдалить ваши данные: /ochirish',
+  },
+  // /yordam — qoʻllanma rasmlari ostida (src/data/guide.js, public/guide/)
+  guide: {
+    uz: '📖 Qoʻllanma: natijani qanday olish va «📊 Tahlillarim» ilovasidan qanday foydalanish.\n\nSaytda batafsil va PDF: {url}',
+    ru: '📖 Инструкция: как получить результат и пользоваться приложением «📊 Tahlillarim».\n\nПодробнее и PDF на сайте: {url}',
   },
   dataConsent: {
     uz: 'Natijalaringiz raqamlarini bazamizda saqlaylikmi? Ular keyinchalik oʻzgarishlarni (grafik) koʻrsatish uchun kerak boʻladi.\n\nGrafiklar ham sinov rejimida: raqamlar avtomatik koʻchiriladi va xato boʻlishi mumkin, ularni asl blank bilan solishtiring.\n\nIsm-familiya saqlanmaydi. Istalgan vaqtda /ochirish buyrugʻi bilan hammasini oʻchirishingiz mumkin.',

@@ -370,6 +370,10 @@ export default function ResultPage() {
 
       <main className="container-page max-w-2xl space-y-4 py-6 md:py-10">
         <h1 className="font-display text-headline-sm font-semibold text-on-surface md:text-headline-md">{t(r.title)}</h1>
+        <a href="/yordam" className="flex w-fit items-center gap-1.5 font-ui text-label-md text-primary underline">
+          <Icon name="help" size={20} />
+          {t(r.howItWorks)}
+        </a>
 
         {status === 'idle' && <ScanCard onRef={load} />}
         {status === 'loading' && <Notice>{t(r.loading)}</Notice>}

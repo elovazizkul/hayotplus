@@ -21,6 +21,7 @@ const CARDS = [
   { id: 'labRows', label: 'Bot: raqamlar saqlandi (qator)', hint: 'Bemor roziligi bilan grafik uchun saqlangan koʻrsatkichlar', metrics: ['lab:rows'] },
   { id: 'botRemind', label: 'Bot: qayta topshirish eslatmalari', hint: 'Eslatma xabarlari (har kuni 10:00)', metrics: ['bot:remind'] },
   { id: 'botReport', label: 'Bot: “Shifokorga koʻrsatish” PDF', hint: 'Grafiklar bilan hisobot', metrics: ['bot:report'] },
+  { id: 'botGuide', label: 'Bot: qoʻllanma (/yordam)', hint: 'Bemor botda qoʻllanmani ochdi', metrics: ['bot:guide'] },
   { id: 'botDeleted', label: 'Bot: maʼlumotlarini oʻchirganlar', hint: '/ochirish buyrugʻi', metrics: ['bot:deleted'] },
   { id: 'botPending', label: 'Bot: hali tayyor emas', hint: 'Bemor botda oʻzi tekshirdi, natija hali yoʻq', metrics: ['bot:pending'] },
   { id: 'copySent', label: 'Nusxa: guruhga yuborildi', hint: 'Ism-familiyasiz PDF nusxalari', metrics: ['copy:sent'] },

@@ -30,6 +30,8 @@ const isAdmin = /^\/admin(\/|$)/.test(window.location.pathname);
 const isResult = /^\/natija\/?$/.test(window.location.pathname);
 const MiniApp = lazy(() => import('./miniapp/MiniApp.jsx'));
 const isMiniApp = /^\/app\/?$/.test(window.location.pathname); // Telegram Mini App "Mening tahlillarim"
+const GuidePage = lazy(() => import('./guide/GuidePage.jsx'));
+const isGuide = /^\/yordam\/?$/.test(window.location.pathname); // bemorlar uchun qoʻllanma
 
 if (isResult) reportVisit('natija');
 else if (window.location.pathname === '/') reportVisit('home');
@@ -64,6 +66,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           {isResult ? (
             <Suspense fallback={null}>
               <ResultPage />
+            </Suspense>
+          ) : isGuide ? (
+            <Suspense fallback={null}>
+              <GuidePage />
             </Suspense>
           ) : (
             <App />

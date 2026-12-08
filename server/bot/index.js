@@ -28,6 +28,7 @@ import { buildReport } from './report.js';
 import { avatarEmoji } from '../../src/data/avatars.js';
 import { copyActive, copyPdf, forgetCopies, KEEP_HOURS, runCopyBot, sweepCopies } from './copy.js';
 import { askFeedback, onFeedbackButton, onFeedbackText } from './feedback.js';
+import { guideImages } from '../../src/data/guide.js';
 
 const CHECK_GAP_SECONDS = 30; // bir blankni 30 soniyada bir martadan ko'p tekshirmaymiz
 const KEEP_DAYS = 30; // laboratoriya kaliti kamida shuncha kundan keyin o'chiriladi
@@ -72,6 +73,23 @@ async function notifyCopies(chatId, telegramId, lang) {
 
 // PDF izohi oxiriga: nusxa yuborilsa — shu haqida bir qator
 const copyNote = (lang) => (copyActive() ? say('copyNote', lang, { h: KEEP_HOURS }) : '');
+
+// /yordam: listovkaning ikki tomoni rasm qilib (bemor tilida) + saytdagi qoʻllanma havolasi.
+// Rasmlarni Telegram saytdan oʻzi oladi (public/guide/); olmasa — faqat havola.
+async function sendGuide(chatId, lang) {
+  const base = siteBase();
+  const caption = say('guide', lang, { url: `${base}/yordam?lang=${lang === 'ru' ? 'ru' : 'uz'}` });
+  try {
+    await tg.call('sendMediaGroup', {
+      chat_id: chatId,
+      media: guideImages(lang).map((path, i) => ({ type: 'photo', media: base + path, ...(i === 0 ? { caption } : {}) })),
+    });
+  } catch (err) {
+    console.error('Bot guide:', safe(err));
+    await tg.send(chatId, caption);
+  }
+  track('bot:guide');
+}
 
 async function langOf(from) {
   const { rows } = await query('SELECT lang FROM bot_users WHERE telegram_id = $1', [from.id]);
@@ -479,6 +497,9 @@ async function onMessage(msg) {
       { text: say('deleteNo', lang), callback_data: 'del:n' },
     ]]);
   }
+  if (/^\/(yordam|help)(@\w+)?$/i.test(String(msg.text || '').trim())) {
+    return sendGuide(chatId, await langOf(msg.from));
+  }
   if (/^\/(shartlar|terms)(@\w+)?$/i.test(String(msg.text || '').trim())) {
     const lang = await langOf(msg.from);
     return tg.send(chatId, say('beta', lang, siteInfo()) + (copyActive() ? `\n\n${copyTerms(lang)}` : ''));
@@ -726,10 +747,12 @@ async function main() {
         await next.call('deleteWebhook');
         // Telegram'dagi "Menu" tugmasida: foydalanish shartlari va ma'lumotlarni o'chirish
         await next.call('setMyCommands', { commands: [
+          { command: 'yordam', description: 'Qoʻllanma: qanday foydalaniladi' },
           { command: 'shartlar', description: 'Foydalanish shartlari (sinov rejimi)' },
           { command: 'ochirish', description: 'Maʼlumotlarimni oʻchirish' },
         ] }).catch(() => {});
         await next.call('setMyCommands', { commands: [
+          { command: 'yordam', description: 'Инструкция: как пользоваться' },
           { command: 'shartlar', description: 'Условия использования (тестовый режим)' },
           { command: 'ochirish', description: 'Удалить мои данные' },
         ], language_code: 'ru' }).catch(() => {});
