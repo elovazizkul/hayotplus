@@ -70,28 +70,27 @@ const groupReady = () => Boolean(api) && state.ok;
 export const copyActive = () => groupReady() && cfg['copy.enabled'] === 'true';
 export const feedbackActive = () => cfg['copy.feedback'] === 'true';
 
-// ToDevelop blanki: ism faqat "Пациент" qatorida (table-information, 2-katak). O'sha katak bo'shatiladi.
+// ToDevelop blanki: ism "Пациент" qatorida (table-information, 2-katak). Bir nechta guruhli blankda bu jadval
+// har guruh ustida takrorlanadi — hammasidagi katak bo'shatiladi.
 // null — ism topilmadi yoki yashirilgandan keyin ham sahifada qoldi: bunday nusxa yuborilmaydi.
 const NAME_LABEL = /^(?:пациент|bemor|ф\.?\s*и\.?\s*о\.?|фио)$/i;
 const plain = (s) => s.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
 export function hideName(html) {
-  const table = html.match(/<table\b[^>]*table-information[^>]*>[\s\S]*?<\/table>/i);
-  if (!table) return null;
-  let name = '';
-  const fixed = table[0].replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, (row) => {
-    const cells = [...row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)];
-    if (cells.length < 2 || !NAME_LABEL.test(plain(cells[0][1]))) return row;
-    name = plain(cells[1][1]);
-    const cell = cells[1][0];
-    return row.replace(cell, cell.replace(/(<t[dh]\b[^>]*>)[\s\S]*?(<\/t[dh]>)/i, '$1<b>— — —</b>$2'));
-  });
-  if (name.length < 2) return null;
-  const out = html.replace(table[0], () => fixed);
+  const names = new Set();
+  const out = html.replace(/<table\b[^>]*table-information[^>]*>[\s\S]*?<\/table>/gi, (table) =>
+    table.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, (row) => {
+      const cells = [...row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)];
+      if (cells.length < 2 || !NAME_LABEL.test(plain(cells[0][1]))) return row;
+      names.add(plain(cells[1][1]));
+      const cell = cells[1][0];
+      return row.replace(cell, cell.replace(/(<t[dh]\b[^>]*>)[\s\S]*?(<\/t[dh]>)/i, '$1<b>— — —</b>$2'));
+    }),
+  );
+  const words = [...names].flatMap((n) => n.toLowerCase().split(/[^\p{L}]+/u)).filter((w) => w.length >= 2);
+  if (!words.length) return null;
   // Ismning bironta so'zi (2+ harf) sahifaning boshqa joyida ham butun so'z bo'lib qolsa — ishonch yo'q
   const left = new Set(plain(out).toLowerCase().split(/[^\p{L}]+/u));
-  const words = name.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length >= 2);
-  if (!words.length || words.some((w) => left.has(w))) return null;
-  return out;
+  return words.some((w) => left.has(w)) ? null : out;
 }
 
 const KINDS = { auto: 'avtomatik yuborildi', manual: 'bemor soʻradi', updated: 'natija yangilandi', resend: 'ilovadan qayta soʻraldi' };

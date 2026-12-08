@@ -15,7 +15,7 @@
 import { query, tx } from '../db.js';
 import { getConfig } from '../settings.js';
 import { decrypt, sha256 } from '../security.js';
-import { checkRef, fetchLis } from '../lis.js';
+import { fetchLis, refFromStore } from '../lis.js';
 import { track } from '../stats.js';
 import { site } from '../../src/data/site.js';
 import { botReady } from './link.js';
@@ -42,7 +42,7 @@ const WORKER_BUDGET_MS = 50000; // bitta aylanish 50 soniyadan oshmasin
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Xato matnidan laboratoriya kaliti chiqib ketmasin
-const safe = (err) => String(err?.message || err).replace(/tmpK=[^&\s"']+/g, 'tmpK=***').slice(0, 300);
+const safe = (err) => String(err?.message || err).replace(/tmpK=[^&\s"']+/g, 'tmpK=***').replace(/\/result\/[A-Za-z0-9_-]+/g, '/result/***').slice(0, 300);
 
 let cfg = {};
 let tg = null;
@@ -143,7 +143,7 @@ async function checkOrder(chatId, order, lang, manual) {
 
   let ref = null;
   try {
-    ref = order.lis_key ? checkRef(order.lis_id, decrypt(order.lis_key)) : null;
+    ref = order.lis_key ? refFromStore(order.lis_id, decrypt(order.lis_key)) : null;
   } catch {
     ref = null;
   }
@@ -195,7 +195,12 @@ async function checkOrder(chatId, order, lang, manual) {
     return;
   }
 
-  // Natija tayyor
+  // Natija tayyor. Yangi QR'da blank raqami faqat endi ma'lum: vaqtinchalik belgini ("t...") raqamga almashtiramiz
+  const number = page.lab.number;
+  if (number && order.lis_id !== number && /^t[0-9a-f]+$/.test(order.lis_id)) {
+    const moved = await setOrder(order.id, { lis_id: number }).then(() => true, () => false); // shu raqam allaqachon bo'lsa — qoldiramiz
+    if (moved) order.lis_id = number;
+  }
   const hash = resultHash(page.lab);
   const changed = delivered && Boolean(order.result_hash) && order.result_hash !== hash;
   if (delivered && !changed && !manual) {
@@ -206,7 +211,7 @@ async function checkOrder(chatId, order, lang, manual) {
   if (manual) await tg.typing(chatId);
   let pdf;
   try {
-    pdf = await renderPdf(page.html);
+    pdf = await renderPdf(page.html, page.base);
   } catch (err) {
     console.error('Bot PDF:', safe(err));
     track('bot:error');
@@ -214,10 +219,10 @@ async function checkOrder(chatId, order, lang, manual) {
     if (manual) await tg.send(chatId, say('pdfError', lang, info), checkButton);
     return;
   }
-  const n = page.lab.number || ref.id;
+  const n = page.lab.number || ref.id || '';
   const head = changed ? say('updated', lang) : !delivered && !manual ? say('readyAuto', lang) : '';
   const caption = head + say('caption', lang, { n, d: page.lab.date ? say('date', lang, { d: page.lab.date }) : '', phone: info.phone }) + copyNote(lang);
-  await tg.sendPdf(chatId, pdf, `HayotPlus-${n}.pdf`, caption, appButton(lang));
+  await tg.sendPdf(chatId, pdf, `HayotPlus-${n || 'natija'}.pdf`, caption, appButton(lang));
 
   const deliveredAt = order.delivered_at || new Date();
   await setOrder(order.id, {
@@ -230,7 +235,7 @@ async function checkOrder(chatId, order, lang, manual) {
   if (changed) track('bot:updated');
   else if (!delivered && !manual) track('bot:auto');
   // Ismsiz nusxa — kutilmaydi, xato tashlamaydi (bemorning PDF'iga xalaqit bermaydi)
-  copyPdf({ order, html: page.html, render: renderPdf, n, date: page.lab.date, kind: changed ? 'updated' : manual ? 'manual' : 'auto' });
+  copyPdf({ order, html: page.html, render: (h) => renderPdf(h, page.base), n, date: page.lab.date, kind: changed ? 'updated' : manual ? 'manual' : 'auto' });
   await afterDelivery(chatId, order, page.lab, lang);
   await notifyCopies(chatId, order.telegram_id, lang);
 }
@@ -295,7 +300,7 @@ async function importOrders(telegramId, firstOrderId) {
   );
   for (const o of rows) {
     try {
-      const ref = checkRef(o.lis_id, decrypt(o.lis_key));
+      const ref = refFromStore(o.lis_id, decrypt(o.lis_key));
       const page = ref ? await fetchLis(ref) : null;
       if (page?.status !== 'ready') continue;
       const saved = await saveResults(o.id, page.lab);
@@ -322,7 +327,7 @@ async function sendBlank(job) {
   const info = siteInfo();
   let ref = null;
   try {
-    ref = o.lis_key ? checkRef(o.lis_id, decrypt(o.lis_key)) : null;
+    ref = o.lis_key ? refFromStore(o.lis_id, decrypt(o.lis_key)) : null;
   } catch {
     ref = null;
   }
@@ -331,12 +336,12 @@ async function sendBlank(job) {
   const page = await fetchLis(ref).catch(() => undefined);
   if (page === undefined) return tg.send(chatId, say('lisLater', o.lang));
   if (page?.status !== 'ready') return tg.send(chatId, say('notFound', o.lang, info));
-  const pdf = await renderPdf(page.html);
-  const n = page.lab.number || ref.id;
+  const pdf = await renderPdf(page.html, page.base);
+  const n = page.lab.number || ref.id || '';
   const caption = say('caption', o.lang, { n, d: page.lab.date ? say('date', o.lang, { d: page.lab.date }) : '', phone: info.phone }) + copyNote(o.lang);
-  await tg.sendPdf(chatId, pdf, `HayotPlus-${n}.pdf`, caption);
+  await tg.sendPdf(chatId, pdf, `HayotPlus-${n || 'natija'}.pdf`, caption);
   track('bot:pdf');
-  copyPdf({ order: { ...o, telegram_id: job.telegram_id }, html: page.html, render: renderPdf, n, date: page.lab.date, kind: 'resend' });
+  copyPdf({ order: { ...o, telegram_id: job.telegram_id }, html: page.html, render: (h) => renderPdf(h, page.base), n, date: page.lab.date, kind: 'resend' });
 }
 
 // "Shifokorga ko'rsatish" PDF

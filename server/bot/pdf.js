@@ -5,7 +5,6 @@
 
 import { existsSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
-import { LIS_HOST } from '../lis.js';
 
 const CANDIDATES = [process.env.CHROMIUM_PATH, '/usr/bin/chromium-browser', '/usr/bin/chromium'].filter(Boolean);
 const executablePath = () => CANDIDATES.find((p) => existsSync(p));
@@ -20,13 +19,14 @@ const serial = (fn) => {
   return run;
 };
 
-const BASE = `<base href="https://${LIS_HOST}/q/r/">`;
-const prepare = (html) => {
+// base — sahifa olingan manzil (laboratoriya dasturining eski yoki yangi domeni): rasm va uslublar shu yerdan yuklanadi
+const prepare = (html, base) => {
+  const tag = /^https:\/\/[a-z0-9.-]+\//i.test(base || '') ? `<base href="${base.replace(/"/g, '')}">` : '';
   const s = html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
-  return /<head\b[^>]*>/i.test(s) ? s.replace(/<head\b[^>]*>/i, (m) => `${m}${BASE}`) : `${BASE}${s}`;
+  return /<head\b[^>]*>/i.test(s) ? s.replace(/<head\b[^>]*>/i, (m) => `${m}${tag}`) : `${tag}${s}`;
 };
 
-export function renderPdf(html) {
+export function renderPdf(html, base) {
   return serial(async () => {
     const path = executablePath();
     if (!path) throw new Error('Chromium topilmadi');
@@ -44,7 +44,7 @@ export function renderPdf(html) {
         const ok = req.method() === 'GET' && ALLOWED.has(req.resourceType()) && /^(https:|data:)/.test(req.url());
         (ok ? req.continue() : req.abort()).catch(() => {});
       });
-      await page.setContent(prepare(html), { waitUntil: 'load', timeout: 20000 }).catch((err) => {
+      await page.setContent(prepare(html, base), { waitUntil: 'load', timeout: 20000 }).catch((err) => {
         if (err.name !== 'TimeoutError') throw err; // sekin shrift/rasm — baribir chop etamiz
       });
       const pdf = await page.pdf({

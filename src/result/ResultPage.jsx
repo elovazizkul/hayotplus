@@ -5,7 +5,7 @@ import Icon from '../components/Icon.jsx';
 import { LangSwitch } from '../components/Header.jsx';
 import { ui, useLang } from '../i18n.jsx';
 import { site, telHref } from '../data/site.js';
-import { parseResultLink, refFromLocation } from './link.js';
+import { LIS_HOSTS, parseResultLink, refFromLocation } from './link.js';
 import QrScanner from './QrScanner.jsx';
 import { decodeImageFile, getZXing } from './decode.js';
 
@@ -77,7 +77,7 @@ function ScanCard({ onRef }) {
       } catch {
         /* havola emas */
       }
-      const msg = host && host !== 'hy.todevelop.ru' ? t(r.badLinkHost, { host }) : host ? t(r.badLink) : t(r.notLink);
+      const msg = host && !LIS_HOSTS.includes(host) ? t(r.badLinkHost, { host }) : host ? t(r.badLink) : t(r.notLink);
       const shown = String(text).trim();
       setError(`${msg} (${shown.length > 70 ? `${shown.slice(0, 70)}…` : shown})`); // nima o'qilganini ko'rsatamiz
       return false;
@@ -129,7 +129,7 @@ function ScanCard({ onRef }) {
             onChange={(e) => setLink(e.target.value)}
             inputMode="url"
             autoComplete="off"
-            placeholder="https://hy.todevelop.ru/q/r/result?id=..."
+            placeholder="https://hy.uzmedical.org/result/..."
             className="min-w-0 flex-1 rounded-xl border border-outline-variant bg-surface px-3 py-2.5 text-body-md text-on-surface"
           />
           <button type="submit" disabled={!link.trim()} className="rounded-xl bg-surface-container px-4 font-ui text-label-md text-primary disabled:opacity-50">
@@ -401,7 +401,7 @@ export default function ResultPage() {
         )}
         {status === 'ready' && lab && (
           <>
-            <AiBlock key={`${ref.id}`} refData={ref} enabled={lab.interpretEnabled} onAnswer={(a) => setAbnormal(new Map(a.abnormal.map((x) => [x.name, x.flag])))} />
+            <AiBlock key={`${ref.id || ref.token}`} refData={ref} enabled={lab.interpretEnabled} onAnswer={(a) => setAbnormal(new Map(a.abnormal.map((x) => [x.name, x.flag])))} />
             {lab.botEnabled && <TelegramButton refData={ref} />}
             <ResultsList lab={lab} abnormal={abnormal} />
             <p className="text-body-sm text-on-surface-variant">

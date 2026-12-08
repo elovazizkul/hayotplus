@@ -6,7 +6,7 @@ import { Router } from 'express';
 import { query } from './db.js';
 import { getConfig } from './settings.js';
 import { rateLimit } from './security.js';
-import { checkRef, fetchLis, fetchResults } from './lis.js';
+import { fetchLis, fetchResults, refFromBody } from './lis.js';
 import { track } from './stats.js';
 import { botReady } from './bot/link.js';
 
@@ -77,7 +77,7 @@ export function purgeOldInterpretations() {
 const router = Router();
 
 router.post('/results', rateLimit({ windowMs: 60000, max: 20 }), wrap(async (req, res) => {
-  const ref = checkRef(req.body?.id, req.body?.key);
+  const ref = refFromBody(req.body);
   if (!ref) return res.status(400).json({ error: 'bad_link' });
   const page = await fetchLis(ref).catch((err) => {
     console.error('LIS:', err.message);
@@ -102,7 +102,7 @@ router.post('/results', rateLimit({ windowMs: 60000, max: 20 }), wrap(async (req
 }));
 
 router.post('/interpret', rateLimit({ windowMs: 10 * 60000, max: 10 }), wrap(async (req, res) => {
-  const ref = checkRef(req.body?.id, req.body?.key);
+  const ref = refFromBody(req.body);
   const sex = req.body?.sex === 'f' ? 'f' : req.body?.sex === 'm' ? 'm' : null;
   const lang = req.body?.lang === 'uz' ? 'uz' : 'ru';
   if (!ref || !sex) return res.status(400).json({ error: 'bad_request' });
@@ -117,13 +117,14 @@ router.post('/interpret', rateLimit({ windowMs: 10 * 60000, max: 10 }), wrap(asy
   if (lab === undefined) return res.status(502).json({ error: 'lis_unavailable' });
   if (!lab) return res.status(404).json({ error: 'not_found' });
   const results = flat(lab);
+  const lisId = lab.number || ref.id || ''; // yangi QR'da raqam faqat sahifada
 
   // Xuddi shu natijalar uchun izoh bor bo'lsa, qayta pul sarflamaymiz
   const cached = await query(
     `SELECT answer FROM interpretations
      WHERE lis_id = $1 AND sex = $2 AND lang = $3 AND results = $4::jsonb
      ORDER BY id DESC LIMIT 1`,
-    [ref.id, sex, lang, JSON.stringify(results)],
+    [lisId, sex, lang, JSON.stringify(results)],
   );
   if (cached.rows[0]) {
     track('ai:cached');
@@ -150,7 +151,7 @@ router.post('/interpret', rateLimit({ windowMs: 10 * 60000, max: 10 }), wrap(asy
   await query(
     `INSERT INTO interpretations (lis_id, sex, age, lang, specialty, urgency, results, answer)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-    [ref.id, sex, lab.age, lang, r.answer.specialty, r.answer.urgency, JSON.stringify(results), JSON.stringify(r.answer)],
+    [lisId, sex, lab.age, lang, r.answer.specialty, r.answer.urgency, JSON.stringify(results), JSON.stringify(r.answer)],
   );
   res.json({ answer: present(r.answer) });
 }));
