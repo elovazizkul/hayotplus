@@ -6,7 +6,7 @@
 // **qalin** — qalin yoziladi. icon — saytdagi Material ikonka, art — listovkadagi rasm.
 
 export const GUIDE = {
-  version: '2026-12-08',
+  version: '2026-12-15',
   site: 'hayotplus.uz/natija',
   bot: '@hayot_results_bot',
 
@@ -57,13 +57,14 @@ export const GUIDE = {
       ru: '«Чей это анализ?» → выберите: **Я, Мама, Отец, Ребёнок…**',
     },
   ],
+  // Mini App bosh ekranidagi tugmalar bilan bir xil (src/miniapp/texts.js: tFavs, tCharts, tVisits, tDoctor, tRem, tProfile)
   tiles: [
-    { art: 'tileEye', emoji: '👁', title: { uz: 'Kuzatuv', ru: 'Наблюдение' }, desc: { uz: 'Barcha sanalar boʻyicha koʻrsatkichlaringiz', ru: 'Ваши показатели по всем датам' } },
-    { art: 'tileChart', emoji: '📈', title: { uz: 'Grafiklar', ru: 'Графики' }, desc: { uz: 'Koʻrsatkich qanday oʻzgaradi', ru: 'Как меняется показатель' } },
-    { art: 'tileReceipt', emoji: '🧾', title: { uz: 'Kvitansiyalar', ru: 'Квитанции' }, desc: { uz: 'Sanalar boʻyicha barcha tahlillar va PDF', ru: 'Все анализы по датам и PDF' } },
-    { art: 'tileDoctor', emoji: '🩺', title: { uz: 'Shifokorga', ru: 'Врачу' }, desc: { uz: 'Shifokor uchun PDF-hisobot', ru: 'PDF-отчёт для врача' } },
-    { art: 'tileBell', emoji: '🔔', title: { uz: 'Eslatmalar', ru: 'Напоминания' }, desc: { uz: 'Tahlilni qachon qayta topshirish kerak', ru: 'Когда пересдать анализ' } },
-    { art: 'tileProfile', emoji: '👤', title: { uz: 'Profil', ru: 'Профиль' }, desc: { uz: 'Yaqinlar tahlillari: ona, ota, bola', ru: 'Анализы родных: мама, папа, ребёнок' } },
+    { art: 'tileEye', emoji: '📊', title: { uz: 'Koʻrsatkichlarim', ru: 'Мои показатели' }, desc: { uz: 'Vaqt oʻtishi bilan qanday oʻzgaradi', ru: 'Как меняются со временем' } },
+    { art: 'tileChart', emoji: '📈', title: { uz: 'Grafiklar', ru: 'Графики' }, desc: { uz: 'Har bir koʻrsatkich alohida', ru: 'Каждый показатель отдельно' } },
+    { art: 'tileReceipt', emoji: '🧾', title: { uz: 'Barcha tahlillar', ru: 'Все анализы' }, desc: { uz: 'Sanalar boʻyicha, PDF bilan', ru: 'По датам, с PDF' } },
+    { art: 'tileDoctor', emoji: '🩺', title: { uz: 'Shifokorga koʻrsatish', ru: 'Показать врачу' }, desc: { uz: 'Shifokor uchun PDF-hisobot', ru: 'PDF-отчёт для врача' } },
+    { art: 'tileBell', emoji: '🔔', title: { uz: 'Eslatmalar', ru: 'Напоминания' }, desc: { uz: 'Qachon qayta topshirish kerak', ru: 'Когда пересдать анализ' } },
+    { art: 'tileProfile', emoji: '👥', title: { uz: 'Yaqinlarim', ru: 'Мои близкие' }, desc: { uz: 'Ona, ota, bola tahlillari', ru: 'Анализы мамы, папы, ребёнка' } },
   ],
 
   noticeTitle: { uz: '⚠️ Bilib qoʻying:', ru: '⚠️ Важно знать:' },

@@ -5,36 +5,37 @@
 // Ranglar — "Yalpiz va firuza" (egasi tanlagan); Telegram tungi rejimida qorong'i variant.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from '../components/Icon.jsx';
-import { AVATAR_COLORS, AVATAR_IMAGES, AVATARS, avatarOf, avatarUrl, colorOf, isImageAvatar } from '../data/avatars.js';
+import { AVATAR_COLORS, AVATAR_IMAGES, AVATARS, avatarImageOf, avatarUrl, colorOf, isImageAvatar } from '../data/avatars.js';
 import { site } from '../data/site.js';
 import Chart from './Chart.jsx';
-import { analyteName, fmtDay, profileTitle, REL, tr } from './texts.js';
+import { analyteName, fmtDay, outOfRangeKey, profileBase, profileTitle, REL, tr } from './texts.js';
 
+// "D" ranglari (egasi tanlagan, 2026-12-15): yorqin koʻk sarlavha, oq kartalar, har tugmada oʻz rangli belgisi
 const THEMES = {
   light: {
-    '--hp-bg': '#f3f8f7', '--hp-card': '#ffffff', '--hp-head': '#0f8a8a', '--hp-head-text': '#ffffff',
-    '--hp-text': '#1d3330', '--hp-muted': '#5b6f6c', '--hp-line': '#e3eeec', '--hp-primary': '#0f8a8a',
-    '--hp-on-primary': '#ffffff', '--hp-soft': '#d7f3ee', '--hp-on-soft': '#0b5e5a', '--hp-ok': '#13795b',
-    '--hp-bad': '#c0392b', '--hp-norm': '#d7f3ee', '--hp-chip': 'rgba(255,255,255,0.18)', '--hp-chip-on': '#ffffff',
-    '--hp-chip-on-text': '#0f6f6f', '--hp-warn-bg': '#fff4dc', '--hp-warn-text': '#7a5200', '--hp-goal': '#e08a00',
+    '--hp-bg': '#eef3ff', '--hp-card': '#ffffff', '--hp-head': '#2f5bea', '--hp-head-text': '#ffffff',
+    '--hp-text': '#1b2733', '--hp-muted': '#5b6b7b', '--hp-line': '#e3e9f5', '--hp-primary': '#2f5bea',
+    '--hp-on-primary': '#ffffff', '--hp-soft': '#e8eeff', '--hp-on-soft': '#2340b8', '--hp-ok': '#13795b',
+    '--hp-bad': '#d32f2f', '--hp-norm': '#dff3e7', '--hp-chip': 'rgba(255,255,255,0.22)', '--hp-chip-on': '#ffffff',
+    '--hp-chip-on-text': '#2f5bea', '--hp-warn-bg': '#fff3cd', '--hp-warn-text': '#6b4a00', '--hp-goal': '#e08a00',
   },
   dark: {
-    '--hp-bg': '#0e1918', '--hp-card': '#172625', '--hp-head': '#0b4f4f', '--hp-head-text': '#e2f2ef',
-    '--hp-text': '#e2f2ef', '--hp-muted': '#9ab8b3', '--hp-line': '#243a38', '--hp-primary': '#5fd3c6',
-    '--hp-on-primary': '#04302c', '--hp-soft': '#0f3f3a', '--hp-on-soft': '#9ff0e2', '--hp-ok': '#5fd39a',
-    '--hp-bad': '#ffb4ab', '--hp-norm': 'rgba(95,211,198,0.16)', '--hp-chip': 'rgba(255,255,255,0.10)', '--hp-chip-on': '#5fd3c6',
-    '--hp-chip-on-text': '#04302c', '--hp-warn-bg': '#3a2c0b', '--hp-warn-text': '#ffd88a', '--hp-goal': '#ffb74d',
+    '--hp-bg': '#0f1422', '--hp-card': '#1a2133', '--hp-head': '#1f3a99', '--hp-head-text': '#eef2ff',
+    '--hp-text': '#e8edff', '--hp-muted': '#a3adc7', '--hp-line': '#2a3350', '--hp-primary': '#8fa8ff',
+    '--hp-on-primary': '#0f1a4a', '--hp-soft': '#22305e', '--hp-on-soft': '#c9d6ff', '--hp-ok': '#5fd39a',
+    '--hp-bad': '#ffb4ab', '--hp-norm': 'rgba(95,211,154,0.14)', '--hp-chip': 'rgba(255,255,255,0.12)', '--hp-chip-on': '#8fa8ff',
+    '--hp-chip-on-text': '#0f1a4a', '--hp-warn-bg': '#3a2c0b', '--hp-warn-text': '#ffd88a', '--hp-goal': '#ffb74d',
   },
 };
 
-// Bosh ekrandagi tugmalar: har birining o'z yumshoq rangi (och / tungi)
+// Bosh ekrandagi tugmalar: Material belgisi (smayl emas) rangli doirada; tungi rejimda biroz ochroq
 const TILES = {
-  charts: { icon: '📈', bg: '#d7f3ee', fg: '#0b5e5a', dbg: '#123b37', dfg: '#9ff0e2' },
-  visits: { icon: '🧾', bg: '#dceeff', fg: '#174f86', dbg: '#16314d', dfg: '#b5d6ff' },
-  report: { icon: '🩺', bg: '#ffe9d6', fg: '#8a4b14', dbg: '#3d2a17', dfg: '#ffc99a' },
-  favs: { icon: '👁', bg: '#fff3c4', fg: '#7a5a00', dbg: '#3a3212', dfg: '#ffe38a' },
-  reminders: { icon: '🔔', bg: '#efe4ff', fg: '#55349c', dbg: '#2b2148', dfg: '#d5c2ff' },
-  profile: { icon: '👤', bg: '#ffe1ea', fg: '#922f52', dbg: '#3d1d28', dfg: '#ffb3c8' },
+  favs: { icon: 'monitoring', color: '#2f5bea', dcolor: '#4f74f0' },
+  charts: { icon: 'show_chart', color: '#12b76a', dcolor: '#22a565' },
+  visits: { icon: 'description', color: '#8b5cf6', dcolor: '#8f6af2' },
+  report: { icon: 'stethoscope', color: '#f97316', dcolor: '#e8731e' },
+  reminders: { icon: 'notifications', color: '#f5b400', dcolor: '#d9a300' },
+  profile: { icon: 'group', color: '#ec4899', dcolor: '#d94a8c' },
 };
 
 // "2026-08-01" + 3 oy → "2026-11-01"
@@ -116,13 +117,14 @@ function AvatarFace({ a, size }) {
     : <span style={{ fontSize: Math.round(size * 0.58), lineHeight: 1 }}>{a}</span>;
 }
 
-// Profil belgisi: rangli doira ichida chizilgan rasm yoki emoji
+// Profil belgisi: rangli doira ichida chizilgan rasm, bemor tanlagan emoji yoki (hech biri boʻlmasa) odam belgisi
 function Avatar({ p, size = 28, dark }) {
   const c = p?.id === 'none' ? AVATAR_COLORS.amber : colorOf(p);
+  const a = p?.id === 'none' ? null : avatarImageOf(p);
   return (
     <span className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full" aria-hidden="true"
-      style={{ width: size, height: size, background: dark ? c.dark : c.bg }}>
-      <AvatarFace a={p?.id === 'none' ? '❓' : avatarOf(p)} size={size} />
+      style={{ width: size, height: size, background: dark ? c.dark : c.bg, color: dark ? '#ffffff' : c.fg }}>
+      {a ? <AvatarFace a={a} size={size} /> : <Icon name={p?.id === 'none' ? 'help' : 'person'} size={Math.round(size * 0.62)} />}
     </span>
   );
 }
@@ -268,7 +270,7 @@ export default function MiniApp() {
 
   const profiles = useMemo(() => me?.profiles || [], [me]);
   const current = pid === 'none' ? UNKNOWN : profiles.find((p) => p.id === pid);
-  const nameOf = (p) => (p.id === 'none' ? t('unassigned') : profileTitle(p, lang));
+  const nameOf = (p) => (p.id === 'none' ? t('unassigned') : profileTitle(p, lang, profiles));
 
   const refresh = async () => {
     await loadMe();
@@ -303,7 +305,7 @@ export default function MiniApp() {
     charts: 'tCharts', visits: 'tVisits', favs: 'tFavs', watchAdd: 'watchAddTitle', reminders: 'tRem',
     remAdd: 'remAddTitle', remEdit: 'remEditTitle', profile: 'tProfile', report: 'reportTitle',
   };
-  const title = screen.name === 'home' ? t('hello')
+  const title = screen.name === 'home' ? t('title')
     : screen.name === 'chart' ? analyteName(data?.analytes.find((a) => a.aid === screen.aid) || {}, lang)
       : screen.name === 'visit' ? fmtDay(visitOf(screen.id)?.day) : t(TITLES[screen.name] || 'title');
 
@@ -333,8 +335,9 @@ export default function MiniApp() {
           ))}
         </div>
       </div>
+      {isHome && (profiles.length > 0 || me.unassigned > 0) && <p className="mt-3 text-[13px] opacity-90">{t('whoseLabel')}</p>}
       {isHome && (profiles.length > 0 || me.unassigned > 0) && (
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+        <div className="mt-1.5 flex gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
           {profiles.map(chip)}
           {me.unassigned > 0 && chip(UNKNOWN)}
         </div>
@@ -565,7 +568,7 @@ export default function MiniApp() {
               <span>
                 <span className="block text-[16px] font-semibold">{fmtDay(v.day)}</span>
                 <span className="block text-[12px]" style={{ color: bad ? 'var(--hp-bad)' : 'var(--hp-muted)' }}>
-                  {t('items', { n: v.count })}{bad ? ` · ${t('outOfRange', { n: bad })}` : ''}
+                  {t('items', { n: v.count })}{bad ? ` · ${t(outOfRangeKey(bad, lang), { n: bad })}` : ''}
                 </span>
               </span>
               <Icon name="chevron_right" size={22} className="opacity-60" />
@@ -710,7 +713,7 @@ export default function MiniApp() {
             <span className="block text-[13px]" style={{ color: 'var(--hp-muted)' }}>{t('lastVisit', { d: fmtDay(last.day) })}</span>
             <span className="mt-1 flex items-center justify-between gap-2">
               <span className="text-[15px] font-semibold" style={{ color: lastBad ? 'var(--hp-bad)' : 'var(--hp-ok)' }}>
-                {lastBad ? t('outOfRange', { n: lastBad }) : t('allInRange')}
+                {lastBad ? t(outOfRangeKey(lastBad, lang), { n: lastBad }) : t('allInRange')}
               </span>
               <span className="shrink-0 whitespace-nowrap text-[14px] font-semibold" style={{ color: 'var(--hp-primary)' }}>{t('view')}</span>
             </span>
@@ -718,12 +721,13 @@ export default function MiniApp() {
         ) : (
           <div className="relative rounded-2xl p-4 shadow-sm" style={cardStyle}><p className="text-[14px]">{t('empty')}</p></div>
         )}
-        <div className={`${card} space-y-2`} style={{ background: 'var(--hp-warn-bg)', color: 'var(--hp-warn-text)' }}>
-          <p className="text-[14px] font-semibold">{t('betaTitle')}</p>
-          <p className="whitespace-pre-line text-[13px] leading-relaxed">{betaOpen ? t('betaFull', { phone: site.phone }) : t('betaShort')}</p>
-          <button type="button" onClick={() => setBetaOpen((o) => !o)} className="text-[13px] font-semibold underline">
-            {betaOpen ? t('betaLess') : t('betaMore')}
+        {/* Sinov rejimi: doim koʻrinadi, lekin bitta qatorda; "Batafsil" — toʻliq shartlar (botdagi /shartlar bilan bir xil) */}
+        <div className="rounded-xl px-3 py-2.5" style={{ background: 'var(--hp-warn-bg)', color: 'var(--hp-warn-text)' }}>
+          <button type="button" onClick={() => setBetaOpen((o) => !o)} className="flex w-full items-start gap-2 text-left text-[13px] leading-snug">
+            <Icon name="warning" size={18} className="mt-px shrink-0" />
+            <span>{t('betaLine')} · <span className="font-semibold underline">{betaOpen ? t('betaLess') : t('betaMore')}</span></span>
           </button>
+          {betaOpen && <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed">{t('betaFull', { phone: site.phone })}</p>}
         </div>
         {hint && (
           <div className={`${card} space-y-3`} style={{ background: 'var(--hp-soft)', color: 'var(--hp-on-soft)' }}>
@@ -742,20 +746,26 @@ export default function MiniApp() {
           </div>
         )}
         {current.id === 'none' && <div className={card} style={cardStyle}><p className="text-[14px]" style={{ color: 'var(--hp-muted)' }}>{t('unassignedHint')}</p></div>}
+        {current.relation === 'other' && !current.label && (
+          <div className={`${card} flex items-center justify-between gap-3`} style={{ background: 'var(--hp-soft)', color: 'var(--hp-on-soft)' }}>
+            <p className="text-[14px]">{t('nameAsk')}</p>
+            <Button className="shrink-0 !w-auto px-4" onClick={() => go({ name: 'profile' })}>{t('nameAskBtn')}</Button>
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           {tiles.map((k) => {
             const c = TILES[k];
             const [tt, st] = TILE_TEXT[k];
             return (
-              <button key={k} type="button" onClick={() => go({ name: k })} className="flex min-h-[112px] flex-col items-start justify-between rounded-2xl p-4 text-left active:scale-[0.98]"
-                style={{ background: dark ? c.dbg : c.bg, color: dark ? c.dfg : c.fg }}>
-                {k === 'profile'
-                  ? <Avatar p={current} size={44} dark={dark} />
-                  : <span className="flex h-11 w-11 items-center justify-center rounded-xl text-[24px]" style={{ background: dark ? 'rgba(255,255,255,0.08)' : '#ffffff' }}>{c.icon}</span>}
+              <button key={k} type="button" onClick={() => go({ name: k })} className="flex min-h-[112px] flex-col items-start justify-between rounded-2xl p-4 text-left shadow-sm active:scale-[0.98]"
+                style={{ background: 'var(--hp-card)', color: 'var(--hp-text)' }}>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full text-white" style={{ background: dark ? c.dcolor : c.color }}>
+                  <Icon name={c.icon} size={24} />
+                </span>
                 <span className="mt-3">
                   <span className="block text-[16px] font-semibold leading-tight">{t(tt)}</span>
-                  <span className="mt-0.5 block text-[12px] leading-snug opacity-80">{t(st)}</span>
+                  <span className="mt-0.5 block text-[12px] leading-snug" style={{ color: 'var(--hp-muted)' }}>{t(st)}</span>
                 </span>
               </button>
             );
@@ -1066,7 +1076,8 @@ function ProfileEditor({ profile, t, lang, api, dark, onSaved, full = false }) {
   const [open, setOpen] = useState(full);
   const [draft, setDraft] = useState({
     label: profile.label || '', sex: profile.sex || null, relation: profile.relation,
-    avatar: avatarOf(profile), color: Object.keys(AVATAR_COLORS).find((k) => AVATAR_COLORS[k] === colorOf(profile)),
+    // avatar null — standart rasm (kimligi/jinsi boʻyicha); server null ni eʼtiborsiz qoldiradi
+    avatar: avatarImageOf(profile) || null, color: Object.keys(AVATAR_COLORS).find((k) => AVATAR_COLORS[k] === colorOf(profile)),
   });
   const set = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
   const preview = { ...profile, ...draft };
@@ -1084,7 +1095,10 @@ function ProfileEditor({ profile, t, lang, api, dark, onSaved, full = false }) {
         <div className={full ? 'space-y-4' : 'mt-4 space-y-4'}>
           <div className="flex items-center gap-3">
             <Avatar p={preview} size={56} dark={dark} />
-            <span className="text-[17px] font-semibold">{profileTitle(preview, lang)}</span>
+            <span>
+              <span className="block text-[17px] font-semibold">{profileBase(preview, lang)}</span>
+              {preview.birth_year && <span className="block text-[13px]" style={{ color: 'var(--hp-muted)' }}>{t('yearBorn', { y: preview.birth_year })}</span>}
+            </span>
           </div>
           <div>
             <p className="mb-2 text-[13px]" style={{ color: 'var(--hp-muted)' }}>{t('avatar')}</p>

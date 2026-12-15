@@ -51,6 +51,8 @@ function defaultImage(p = {}) {
 const COLOR_BY_RELATION = { self: 'blue', father: 'teal', mother: 'pink', child: 'amber', spouse: 'violet', other: 'green' };
 export const defaultColor = (p = {}) => COLOR_BY_RELATION[p.relation] || 'blue';
 
+// Mini App: tanlangan avatar yoki standart rasm; ikkalasi ham boʻlmasa — null (ilova smayl emas, belgi chizadi)
+export const avatarImageOf = (p) => (ALL_AVATARS.includes(p?.avatar) ? p.avatar : defaultImage(p));
 // Profil avatari: tanlangani yoki standart (rasm id yoki emoji)
 export const avatarOf = (p) => (ALL_AVATARS.includes(p?.avatar) ? p.avatar : defaultImage(p) || defaultEmoji(p));
 // Bot xabarlari uchun — faqat emoji

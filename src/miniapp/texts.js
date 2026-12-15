@@ -35,39 +35,48 @@ export const T = {
   tabVisits: { uz: 'Kvitansiyalar', ru: 'Квитанции' },
   hintTitle: { uz: 'Bu yerda tahlillaringiz saqlanadi', ru: 'Здесь хранятся ваши анализы' },
   hint: {
-    uz: '• Tepada — kimning tahlillari: siz va oila aʼzolaringiz. Bosib almashtiring.\n• Pastdagi katta tugmalar: grafiklar, kvitansiyalar, shifokor uchun PDF, eslatmalar.',
-    ru: '• Вверху — чьи анализы: ваши и членов семьи. Нажмите, чтобы переключить.\n• Большие кнопки ниже: графики, квитанции, PDF для врача, напоминания.',
+    uz: '• Tepada — kimning tahlillari: siz va yaqinlaringiz. Bosib almashtiring.\n• Pastdagi tugmalar: koʻrsatkichlarim, grafiklar, barcha tahlillar, shifokor uchun PDF, eslatmalar.',
+    ru: '• Вверху — чьи анализы: ваши и ваших близких. Нажмите, чтобы переключить.\n• Кнопки ниже: мои показатели, графики, все анализы, PDF для врача, напоминания.',
   },
   hello: { uz: 'Assalomu alaykum!', ru: 'Здравствуйте!' },
-  lastVisit: { uz: 'Oxirgi tahlil: {d}', ru: 'Последний анализ: {d}' },
-  outOfRange: { uz: '{n} ta koʻrsatkich meʼyordan tashqari', ru: 'Вне нормы показателей: {n}' },
-  allInRange: { uz: 'Hammasi meʼyorda', ru: 'Всё в пределах нормы' },
-  view: { uz: 'Koʻrish ›', ru: 'Открыть ›' },
+  whoseLabel: { uz: 'Kimning tahlillari:', ru: 'Чьи анализы:' },
+  nameAsk: { uz: 'Bu odamni qanday ataymiz? Masalan: Buvim, Akam', ru: 'Как назвать этого человека? Например: Бабушка, Брат' },
+  nameAskBtn: { uz: 'Ism berish', ru: 'Дать имя' },
+  yearBorn: { uz: 'Blankdagi tugʻilgan yili: {y}', ru: 'Год рождения на бланке: {y}' },
+  bornShort: { uz: '{y} y.t.', ru: '{y} г.р.' },
+  lastVisit: { uz: 'Oxirgi tahlil — {d}', ru: 'Последний анализ — {d}' },
+  // ruscha koʻplik: 1 результат, 2–4 результата, 5+ результатов (outOfRangeKey)
+  outOfRange: { uz: '{n} ta natija meʼyorda emas', ru: '{n} результатов не в норме' },
+  outOfRange1: { uz: '{n} ta natija meʼyorda emas', ru: '{n} результат не в норме' },
+  outOfRange2: { uz: '{n} ta natija meʼyorda emas', ru: '{n} результата не в норме' },
+  allInRange: { uz: 'Hammasi meʼyorda', ru: 'Всё в норме' },
+  view: { uz: 'Koʻrish ›', ru: 'Посмотреть ›' },
+  betaLine: { uz: 'Sinov rejimi — asl (qogʻoz) blank bilan solishtiring', ru: 'Тестовый режим — сверяйте с бумажным бланком' },
   tCharts: { uz: 'Grafiklar', ru: 'Графики' },
-  sCharts: { uz: 'Koʻrsatkichlar oʻzgarishi', ru: 'Как менялись показатели' },
-  tVisits: { uz: 'Kvitansiyalar', ru: 'Квитанции' },
-  sVisits: { uz: 'Natijalar sanalar boʻyicha', ru: 'Результаты по датам' },
-  tDoctor: { uz: 'Shifokorga', ru: 'Врачу' },
+  sCharts: { uz: 'har bir koʻrsatkich alohida', ru: 'каждый показатель отдельно' },
+  tVisits: { uz: 'Barcha tahlillar', ru: 'Все анализы' },
+  sVisits: { uz: 'sanalar boʻyicha, PDF bilan', ru: 'по датам, с PDF' },
+  tDoctor: { uz: 'Shifokorga koʻrsatish', ru: 'Показать врачу' },
   sDoctor: { uz: 'PDF hisobot', ru: 'PDF-отчёт' },
-  tFavs: { uz: 'Kuzatuv', ru: 'Наблюдение' },
-  sFavs: { uz: 'Dinamika jadvali', ru: 'Таблица динамики' },
+  tFavs: { uz: 'Koʻrsatkichlarim', ru: 'Мои показатели' },
+  sFavs: { uz: 'vaqt oʻtishi bilan', ru: 'как меняются со временем' },
   m36: { uz: '3 yil', ru: '3 года' },
-  modeTable: { uz: '📋 Jadval', ru: '📋 Таблица' },
-  modeChart: { uz: '📈 Diagramma', ru: '📈 Диаграммы' },
-  watchAdd: { uz: '+ Kuzatuvga koʻrsatkich qoʻshish', ru: '+ Добавить показатель в наблюдение' },
-  watchAddTitle: { uz: 'Kuzatuvga qoʻshish', ru: 'Добавить в наблюдение' },
-  watchCount: { uz: '{n} ta koʻrsatkich kuzatuvda', ru: 'под наблюдением: {n}' },
+  modeTable: { uz: 'Jadval', ru: 'Таблица' },
+  modeChart: { uz: 'Diagramma', ru: 'Диаграммы' },
+  watchAdd: { uz: '+ Koʻrsatkich qoʻshish', ru: '+ Добавить показатель' },
+  watchAddTitle: { uz: 'Koʻrsatkich qoʻshish', ru: 'Добавить показатель' },
+  watchCount: { uz: '{n} ta koʻrsatkich', ru: 'показателей: {n}' },
   swipeHint: { uz: 'Jadvalni yon tomonga suring → · koʻrsatkichni bosing — grafik', ru: 'Таблицу можно листать вбок → · нажмите на показатель — график' },
-  noPeriod: { uz: 'Bu davrda kuzatuvdagi koʻrsatkichlar boʻyicha natija yoʻq. Boshqa davrni tanlang.', ru: 'За этот период по показателям под наблюдением нет результатов. Выберите другой период.' },
+  noPeriod: { uz: 'Bu davrda tanlangan koʻrsatkichlar boʻyicha natija yoʻq. Boshqa davrni tanlang.', ru: 'За этот период по выбранным показателям нет результатов. Выберите другой период.' },
   watchName: { uz: 'Koʻrsatkich', ru: 'Показатель' },
-  watchAdded: { uz: 'Kuzatuvga qoʻshildi', ru: 'Добавлено в наблюдение' },
+  watchAdded: { uz: 'Qoʻshildi', ru: 'Добавлено' },
   tRem: { uz: 'Eslatmalar', ru: 'Напоминания' },
-  sRem: { uz: 'Qachon qayta topshirish', ru: 'Когда пересдать' },
-  tProfile: { uz: 'Profil', ru: 'Профиль' },
-  sProfile: { uz: 'Nom, rasm, jins', ru: 'Имя, значок, пол' },
+  sRem: { uz: 'qachon qayta topshirish', ru: 'когда пересдать' },
+  tProfile: { uz: 'Yaqinlarim', ru: 'Мои близкие' },
+  sProfile: { uz: 'ismlar va rasmlar', ru: 'имена и значки' },
   favEmpty: {
-    uz: 'Kuzatuvda hali koʻrsatkich yoʻq. Pastdagi tugma bilan muhim koʻrsatkichlarni qoʻshing — ularning barcha sanalar boʻyicha oʻzgarishi shu yerda bitta jadvalda koʻrinadi.',
-    ru: 'Под наблюдением пока нет показателей. Добавьте важные кнопкой ниже — здесь в одной таблице будет видно, как они менялись по всем датам.',
+    uz: 'Bu yerda hali koʻrsatkich yoʻq. Pastdagi tugma bilan muhimlarini qoʻshing — ularning barcha sanalar boʻyicha oʻzgarishi bitta jadvalda koʻrinadi.',
+    ru: 'Здесь пока нет показателей. Добавьте важные кнопкой ниже — в одной таблице будет видно, как они менялись по всем датам.',
   },
   remEmpty: {
     uz: 'Bu profil uchun eslatmalar hali yoʻq. «+ Eslatma qoʻshish» tugmasini bosing va tahlil hamda muddatni tanlang.',
@@ -98,7 +107,7 @@ export const T = {
   remReset: { uz: 'Laboratoriya tavsiyasiga qaytarish', ru: 'Вернуть рекомендацию лаборатории' },
   remDelete: { uz: 'Eslatmani oʻchirish', ru: 'Выключить напоминание' },
   remSet: { uz: 'Sozlash', ru: 'Настроить' },
-  remNone: { uz: '🔔 Eslatma qoʻyilmagan', ru: '🔔 Напоминание не задано' },
+  remNone: { uz: 'Eslatma qoʻyilmagan', ru: 'Напоминание не задано' },
   remCreate: { uz: 'Eslatma qoʻyish', ru: 'Поставить' },
   moreNormal: { uz: '+ yana {n} ta koʻrsatkich (meʼyorda) ›', ru: '+ ещё {n} показателей (в норме) ›' },
   moreHide: { uz: 'Faqat asosiylarini koʻrsatish ‹', ru: 'Показать только основные ‹' },
@@ -119,7 +128,7 @@ export const T = {
   otherOwner: { uz: 'Bu tahlil boshqa oila aʼzosiniki boʻlsa:', ru: 'Если это анализ другого члена семьи:' },
   changeOwner: { uz: 'Kimniki ekanini oʻzgartirish ›', ru: 'Изменить, чей это анализ ›' },
   whose: { uz: 'Bu tahlil kimniki?', ru: 'Чей это анализ?' },
-  goalTitle: { uz: '🎯 Shaxsiy maqsad', ru: '🎯 Личная цель' },
+  goalTitle: { uz: 'Shaxsiy maqsad', ru: 'Личная цель' },
   goalNone: { uz: 'Belgilanmagan. Shifokoringiz maqsad aytgan boʻlsa, shu yerga yozing — grafikda toʻq sariq punktir boʻladi.', ru: 'Не задана. Если врач назвал цель, впишите её — на графике будет оранжевый пунктир.' },
   goalLow: { uz: 'Kamida (pastki)', ru: 'Не ниже' },
   goalHigh: { uz: 'Koʻpi bilan (yuqori)', ru: 'Не выше' },
@@ -128,11 +137,11 @@ export const T = {
   goalClear: { uz: 'Maqsadni oʻchirish', ru: 'Удалить цель' },
   goalBad: { uz: 'Pastki qiymat yuqoridan katta boʻlmasin', ru: 'Нижнее значение не должно быть больше верхнего' },
   goalLine: { uz: 'punktir — maqsad', ru: 'пунктир — цель' },
-  remindOn: { uz: '🔔 Eslatma: har {m} oyda qayta topshirish', ru: '🔔 Напоминание: пересдать каждые {m} мес.' },
-  remindOff: { uz: '🔕 Eslatma oʻchirilgan (tavsiya: har {m} oyda)', ru: '🔕 Напоминание выключено (рекомендуется каждые {m} мес.)' },
+  remindOn: { uz: 'Eslatma: har {m} oyda qayta topshirish', ru: 'Напоминание: пересдать каждые {m} мес.' },
+  remindOff: { uz: 'Eslatma oʻchirilgan (tavsiya: har {m} oyda)', ru: 'Напоминание выключено (рекомендуется каждые {m} мес.)' },
   turnOff: { uz: 'Oʻchirish', ru: 'Выключить' },
   turnOn: { uz: 'Yoqish', ru: 'Включить' },
-  report: { uz: '🩺 Shifokorga koʻrsatish (PDF)', ru: '🩺 Показать врачу (PDF)' },
+  report: { uz: 'Shifokorga koʻrsatish (PDF)', ru: 'Показать врачу (PDF)' },
   reportTitle: { uz: 'Shifokorga koʻrsatish', ru: 'Показать врачу' },
   reportPick: { uz: 'Qaysi koʻrsatkichlar kerak?', ru: 'Какие показатели нужны?' },
   reportPeriod: { uz: 'Qaysi davr?', ru: 'За какой период?' },
@@ -145,7 +154,7 @@ export const T = {
   avatar: { uz: 'Rasm', ru: 'Значок' },
   color: { uz: 'Rang', ru: 'Цвет' },
   who: { uz: 'Kim', ru: 'Кто' },
-  favorites: { uz: '👁 Kuzatuvda', ru: '👁 Под наблюдением' },
+  favorites: { uz: 'Koʻrsatkichlarim', ru: 'Мои показатели' },
   all: { uz: 'Barcha koʻrsatkichlar', ru: 'Все показатели' },
   times: { uz: '{n} marta', ru: '{n} раз' },
   sexAsk: {
@@ -165,8 +174,8 @@ export const T = {
   date: { uz: 'Sana', ru: 'Дата' },
   value: { uz: 'Natija', ru: 'Результат' },
   ref: { uz: 'Meʼyor', ru: 'Норма' },
-  addFav: { uz: '👁 Kuzatuvga qoʻshish', ru: '👁 Добавить в наблюдение' },
-  removeFav: { uz: 'Kuzatuvdan olib tashlash', ru: 'Убрать из наблюдения' },
+  addFav: { uz: '«Koʻrsatkichlarim»ga qoʻshish', ru: 'Добавить в «Мои показатели»' },
+  removeFav: { uz: '«Koʻrsatkichlarim»dan olib tashlash', ru: 'Убрать из «Мои показатели»' },
   blank: { uz: 'Blank №{n}', ru: 'Бланк №{n}' },
   items: { uz: '{n} ta koʻrsatkich', ru: 'показателей: {n}' },
   pdf: { uz: 'PDF', ru: 'PDF' },
@@ -216,9 +225,22 @@ export const REL = {
 export const tr = (key, lang, vars = {}) =>
   (T[key]?.[lang] ?? T[key]?.uz ?? key).replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
 
-export const profileTitle = (p, lang) => {
-  const base = p.label || (REL[p.relation] || REL.other)[lang];
-  return p.birth_year ? `${base} (${p.birth_year})` : base;
+// Profil nomi: "Onam" yoki bemor yozgan nom. Tugʻilgan yil faqat bir xil nomli ikki profil boʻlsa qoʻshiladi ("Farzandim, 2015 y.t.")
+export const profileBase = (p, lang) => p.label || (REL[p.relation] || REL.other)[lang];
+export const profileTitle = (p, lang, all = []) => {
+  const base = profileBase(p, lang);
+  const twin = all.some((o) => o.id !== p.id && profileBase(o, lang) === base);
+  return twin && p.birth_year ? `${base}, ${tr('bornShort', lang, { y: p.birth_year })}` : base;
+};
+
+// Ruscha koʻplik shakli: 1 / 2–4 / 5+
+export const outOfRangeKey = (n, lang) => {
+  if (lang !== 'ru') return 'outOfRange';
+  const d = n % 10;
+  const dd = n % 100;
+  if (d === 1 && dd !== 11) return 'outOfRange1';
+  if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return 'outOfRange2';
+  return 'outOfRange';
 };
 
 export const analyteName = (a, lang) => (lang === 'ru' ? a.name_ru || a.name_uz : a.name_uz) || a.lis_name;
