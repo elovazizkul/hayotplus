@@ -102,7 +102,9 @@ function Button({ children, onClick, kind = 'primary', disabled, className = '' 
     ? { background: 'var(--hp-primary)', color: 'var(--hp-on-primary)' }
     : kind === 'soft'
       ? { background: 'var(--hp-soft)', color: 'var(--hp-on-soft)' }
-      : { background: 'transparent', color: 'var(--hp-primary)', border: '1px solid var(--hp-line)' };
+      : kind === 'danger'
+        ? { background: 'var(--hp-bad)', color: '#ffffff' }
+        : { background: 'transparent', color: 'var(--hp-primary)', border: '1px solid var(--hp-line)' };
   return (
     <button type="button" onClick={onClick} disabled={disabled} style={style} className={`w-full rounded-xl px-4 py-3 text-[15px] font-semibold disabled:opacity-50 ${className}`}>
       {children}
@@ -183,10 +185,12 @@ export default function MiniApp() {
   const [hint, setHint] = useState(!store.get(HINT_KEY));
   const [betaOpen, setBetaOpen] = useState(false); // "Sinov rejimi" — to'liq matn ochiqmi
   const [owner, setOwner] = useState(false); // kvitansiyada "kimniki" tanlovi ochiqmi
+  const [confirmDel, setConfirmDel] = useState(''); // '' | 'order' | 'profile' — oʻchirishni tasdiqlash ochiqmi
+  const [reload, setReload] = useState(0); // oʻchirishdan keyin maʼlumotni qayta yuklash
 
   const screen = stack[stack.length - 1];
-  const go = (s) => setStack((st) => [...st, s]);
-  const goHome = () => setStack([{ name: 'home' }]);
+  const go = (s) => { setConfirmDel(''); setStack((st) => [...st, s]); };
+  const goHome = () => { setConfirmDel(''); setStack([{ name: 'home' }]); };
   const dark = tele.scheme === 'dark';
   const t = useCallback((k, v) => tr(k, lang, v), [lang]);
   const setLang = (l) => {
@@ -240,7 +244,7 @@ export default function MiniApp() {
   }, [tele.status, loadMe]);
   useEffect(() => {
     loadData(pid);
-  }, [pid, loadData]);
+  }, [pid, loadData, reload]);
 
   // Telegram tepasidagi "orqaga" tugmasi
   useEffect(() => {
@@ -386,6 +390,35 @@ export default function MiniApp() {
   );
   const page = (children) => shell(<>{header}<main className="space-y-3 p-4">{children}{footer}</main></>);
 
+  // Oʻchirish: avval aniq soʻraladi (qaytarib boʻlmaydi), keyin serverga
+  const afterDelete = async () => { goHome(); await loadMe(); setReload((r) => r + 1); };
+  const deleteBox = (kind, label, ask, onYes) => (
+    <div className={card} style={cardStyle}>
+      {confirmDel === kind ? (
+        <div className="space-y-3">
+          <p className="text-[15px] font-semibold" style={{ color: 'var(--hp-bad)' }}>{ask}</p>
+          <p className="text-[13px]" style={{ color: 'var(--hp-muted)' }}>{t('delNote')}</p>
+          <div className="flex gap-2">
+            <Button kind="danger" onClick={async () => {
+              try {
+                await onYes();
+                flash(t('deletedOk'));
+              } catch {
+                flash(t('error'));
+              }
+            }}>{t('delYes')}</Button>
+            <Button kind="ghost" onClick={() => setConfirmDel('')}>{t('cancel')}</Button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setConfirmDel(kind)} className="flex items-center gap-2 text-[15px] font-semibold" style={{ color: 'var(--hp-bad)' }}>
+          <Icon name="delete" size={20} />
+          {label}
+        </button>
+      )}
+    </div>
+  );
+
   const latest = (a) => a.points[a.points.length - 1];
   const byName = (x, y) => analyteName(x, lang).localeCompare(analyteName(y, lang));
   const analyteRow = (a) => {
@@ -512,6 +545,10 @@ export default function MiniApp() {
             </div>
           )}
         </div>
+        {deleteBox('order', t('delOrder'), t('delOrderAsk', { d: fmtDay(v.day) }), async () => {
+          await api('/delete-order', { orderId: v.id });
+          await afterDelete();
+        })}
       </>,
     );
   }
@@ -671,7 +708,15 @@ export default function MiniApp() {
 
   // ---------- Profil ----------
   if (screen.name === 'profile' && current.id !== 'none') {
-    return page(<ProfileEditor key={current.id} full profile={current} t={t} lang={lang} api={api} dark={dark} onSaved={async () => { flash(t('saved')); await refresh(); }} />);
+    return page(
+      <>
+        <ProfileEditor key={current.id} full profile={current} t={t} lang={lang} api={api} dark={dark} onSaved={async () => { flash(t('saved')); await refresh(); }} />
+        {deleteBox('profile', t('delProfile', { name: nameOf(current) }), t('delProfileAsk', { name: nameOf(current), n: current.visits ?? 0 }), async () => {
+          await api('/delete-profile', { pid: current.id });
+          await afterDelete();
+        })}
+      </>,
+    );
   }
 
   // ---------- Shifokorga ko'rsatish (PDF) ----------

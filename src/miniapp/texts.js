@@ -185,6 +185,22 @@ export const T = {
   moveTo: { uz: 'Qaysi profilga koʻchiramiz?', ru: 'В какой профиль перенести?' },
   moved: { uz: 'Koʻchirildi', ru: 'Перенесено' },
   cancel: { uz: 'Bekor qilish', ru: 'Отмена' },
+  delOrder: { uz: 'Bu kvitansiyani oʻchirish', ru: 'Удалить эту квитанцию' },
+  delOrderAsk: {
+    uz: '{d} sanadagi kvitansiya va uning barcha raqamlari oʻchiriladi. Buni qaytarib boʻlmaydi.',
+    ru: 'Квитанция от {d} и все её цифры будут удалены. Отменить нельзя.',
+  },
+  delProfile: { uz: '«{name}» profilini oʻchirish', ru: 'Удалить профиль «{name}»' },
+  delProfileAsk: {
+    uz: '«{name}» profili va undagi barcha tahlillar oʻchiriladi (kvitansiyalar: {n}). Buni qaytarib boʻlmaydi.',
+    ru: 'Профиль «{name}» и все анализы в нём будут удалены (квитанций: {n}). Отменить нельзя.',
+  },
+  delNote: {
+    uz: 'Bot chatidagi PDF fayllar qoladi — ularni Telegram’da oʻzingiz oʻchirishingiz mumkin.',
+    ru: 'PDF в чате с ботом останутся — их можно удалить в Telegram самому.',
+  },
+  delYes: { uz: 'Ha, oʻchirish', ru: 'Да, удалить' },
+  deletedOk: { uz: 'Oʻchirildi', ru: 'Удалено' },
   compare: { uz: 'Ikki tashrifni solishtirish', ru: 'Сравнить два визита' },
   comparePick: { uz: 'Solishtirish uchun ikkita tashrifni belgilang', ru: 'Отметьте два визита для сравнения' },
   compareShow: { uz: 'Solishtirish', ru: 'Сравнить' },

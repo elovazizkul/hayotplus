@@ -4,7 +4,7 @@
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
-import { query } from '../db.js';
+import { query, tx } from '../db.js';
 import { getConfig } from '../settings.js';
 import { rateLimit } from '../security.js';
 import { botReady } from './link.js';
@@ -183,6 +183,42 @@ router.post('/move', wrap(async (req, res) => {
   const r = await query('UPDATE bot_orders SET patient_id = $3 WHERE id = $1 AND telegram_id = $2', [orderId, req.me.telegram_id, target.id]);
   if (!r.rowCount) return res.status(404).json({ error: 'not_found' });
   res.json({ ok: true });
+}));
+
+// Bemor oʻzi oʻchiradi: kvitansiya(lar) — raqamlari, bahosi va bot topshiriqlari CASCADE bilan ketadi.
+// Xodimlar guruhidagi ismsiz nusxa darhol oʻchirish navbatiga qoʻyiladi (bot daqiqa ichida oʻchiradi).
+// Botdagi chatda yuborilgan PDF qoladi — Telegram xabarlarini bemor oʻzi oʻchiradi.
+async function deleteOrders(c, telegramId, ids) {
+  const { rows } = await c.query('SELECT id FROM bot_orders WHERE telegram_id = $1 AND id = ANY($2::bigint[])', [telegramId, ids]);
+  const own = rows.map((r) => r.id);
+  if (!own.length) return 0;
+  await c.query(
+    "UPDATE bot_copies SET delete_after = now(), telegram_id = NULL, order_id = NULL, lis_id = '' WHERE order_id = ANY($1::bigint[])",
+    [own],
+  );
+  await c.query('DELETE FROM bot_orders WHERE id = ANY($1::bigint[])', [own]);
+  return own.length;
+}
+
+router.post('/delete-order', wrap(async (req, res) => {
+  const orderId = String(req.body?.orderId ?? '');
+  if (!isId(orderId)) return res.status(404).json({ error: 'not_found' });
+  const n = await tx((c) => deleteOrders(c, req.me.telegram_id, [orderId]));
+  if (!n) return res.status(404).json({ error: 'not_found' });
+  res.json({ ok: true });
+}));
+
+// Profil va uning barcha kvitansiyalari (boshqa profillarga tegmaydi)
+router.post('/delete-profile', wrap(async (req, res) => {
+  const p = await profileOf(req, String(req.body?.pid ?? ''));
+  if (!p?.id) return res.status(404).json({ error: 'not_found' });
+  const orders = await tx(async (c) => {
+    const { rows } = await c.query('SELECT id FROM bot_orders WHERE telegram_id = $1 AND patient_id = $2', [req.me.telegram_id, p.id]);
+    const n = await deleteOrders(c, req.me.telegram_id, rows.map((r) => r.id));
+    await c.query('DELETE FROM bot_patients WHERE id = $1 AND telegram_id = $2', [p.id, req.me.telegram_id]);
+    return n;
+  });
+  res.json({ ok: true, orders });
 }));
 
 router.post('/favorite', wrap(async (req, res) => {
