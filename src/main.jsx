@@ -32,6 +32,8 @@ const MiniApp = lazy(() => import('./miniapp/MiniApp.jsx'));
 const isMiniApp = /^\/app\/?$/.test(window.location.pathname); // Telegram Mini App "Mening tahlillarim"
 const GuidePage = lazy(() => import('./guide/GuidePage.jsx'));
 const isGuide = /^\/yordam\/?$/.test(window.location.pathname); // bemorlar uchun qoʻllanma
+const CalcPage = lazy(() => import('./calc/CalcPage.jsx'));
+const isCalc = /^\/kalkulyator\/?$/.test(window.location.pathname); // xodimlar uchun narx kalkulyatori
 
 if (isResult) reportVisit('natija');
 else if (window.location.pathname === '/') reportVisit('home');
@@ -70,6 +72,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           ) : isGuide ? (
             <Suspense fallback={null}>
               <GuidePage />
+            </Suspense>
+          ) : isCalc ? (
+            <Suspense fallback={null}>
+              <CalcPage />
             </Suspense>
           ) : (
             <App />

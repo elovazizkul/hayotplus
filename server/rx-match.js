@@ -48,14 +48,19 @@ export function buildIndex(tests) {
     const aliases = String(t.keywords ?? '').includes(',')
       ? String(t.keywords).split(/[,;]/).map(norm).filter(Boolean)
       : [];
-    return { id: t.id, full, pieces, aliases: new Set(aliases), toks: new Set(tokens(names[0])) };
+    // Bo'sh joysiz ko'rinish: diktovka "т 4 свободный", "т т г" deb yozadi
+    const compact = new Set([...full, ...aliases].map((x) => x.replace(/ /g, '')));
+    const words = new Set([...names, ...aliases].flatMap(tokens));
+    return { id: t.id, full, pieces, aliases: new Set(aliases), compact, words, toks: new Set(tokens(names[0])) };
   });
 }
 
 // Bitta so'z uchun eng yaxshi moslik. null — topilmadi yoki ikki tahlil teng (masalan IgM/IgG yozilmagan)
-function score(entry, q) {
+// strict: so'rovdagi har bir so'z tahlil nomida bo'lsin (ro'yxatni bo'laklashda ortiqcha so'z yutilmasin)
+function score(entry, q, strict) {
   if (entry.full.has(q.full)) return 110;
   if (entry.aliases.has(q.full)) return 105;
+  if (q.compact && entry.compact.has(q.compact)) return 104;
   if (q.pieces.some((p) => entry.full.has(p) || entry.aliases.has(p))) return 100;
   if (q.pieces.some((p) => entry.pieces.has(p))) return 95;
   // So'zlar bo'yicha: biri ikkinchisining ichida bo'lsin va umumiy so'zlar yarmidan ko'p
@@ -63,23 +68,131 @@ function score(entry, q) {
   if (!qt.size || !entry.toks.size) return 0;
   let common = 0;
   for (const w of qt) if (entry.toks.has(w)) common += 1;
-  const subset = common === qt.size || common === entry.toks.size;
+  const subset = strict ? common === qt.size : common === qt.size || common === entry.toks.size;
   const jaccard = common / (qt.size + entry.toks.size - common);
   return subset && jaccard > 0.5 ? Math.round(jaccard * 90) : 0;
 }
 
+function best(index, text, strict) {
+  const p = parts(text);
+  const q = { full: p.full, pieces: p.pieces, compact: p.full.replace(/ /g, ''), toks: new Set(tokens(text)) };
+  let b = { id: null, score: 0, tie: false, ids: [], within: [] };
+  for (const e of index) {
+    // so'rovning hamma so'zlari shu tahlil nomida bor ("микоплазма" → Микоплазма IgM, Микоплазма IgG)
+    if (strict && q.toks.size && [...q.toks].every((w) => e.toks.has(w))) b.within.push(e.id);
+    const s = score(e, q, strict);
+    if (s > b.score) b = { ...b, id: e.id, score: s, tie: false, ids: [e.id] };
+    else if (s && s === b.score && e.id !== b.id) {
+      b.tie = true;
+      b.ids.push(e.id);
+    }
+  }
+  return b;
+}
+
+// Topilmagan so'z uchun taklif: shu so'z (boshi) uchraydigan tahlillar
+function suggest(index, text, limit = 4) {
+  const qt = tokens(text).filter((w) => w.length >= 3);
+  if (!qt.length) return [];
+  return index
+    .map((e) => ({ id: e.id, n: qt.filter((w) => e.words.has(w)).length }))
+    .filter((x) => x.n)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, limit)
+    .map((x) => x.id);
+}
+
+// Harflarni aytib diktovka qilinganda: "тэтэгэ" → "ттг", "а эм гэ" → "а м г"
+const LETTERS = {
+  тэ: 'т', гэ: 'г', эм: 'м', эф: 'ф', эс: 'с', эль: 'л', эл: 'л', пэ: 'п', вэ: 'в', дэ: 'д', бэ: 'б', ка: 'к',
+  эн: 'н', эр: 'р', ха: 'х', це: 'ц', зэ: 'з', жэ: 'ж', а: 'а', о: 'о', у: 'у', е: 'е',
+};
+const SYLL = new RegExp(`^(?:${Object.keys(LETTERS).sort((a, b) => b.length - a.length).join('|')})+$`);
+const spell = (w) => {
+  const s = w.toLowerCase();
+  return SYLL.test(s) ? s.replace(new RegExp(Object.keys(LETTERS).sort((a, b) => b.length - a.length).join('|'), 'g'), (m) => LETTERS[m]) : w;
+};
+
 export function matchTest(index, ...texts) {
-  let best = { id: null, score: 0, tie: false };
+  let b = { id: null, score: 0, tie: false };
   for (const text of texts) {
     if (!String(text ?? '').trim()) continue;
-    const p = parts(text);
-    const q = { full: p.full, pieces: p.pieces, toks: new Set(tokens(text)) };
-    for (const e of index) {
-      const s = score(e, q);
-      if (s > best.score) best = { id: e.id, score: s, tie: false };
-      else if (s && s === best.score && e.id !== best.id) best.tie = true;
-    }
-    if (best.score >= 95 && !best.tie) break; // birinchi matn (AI bergan to'liq nom) yetarli
+    const cur = best(index, text, false);
+    if (cur.score > b.score) b = cur;
+    else if (cur.score && cur.score === b.score && cur.id !== b.id) b.tie = true;
+    if (b.score >= 95 && !b.tie) break; // birinchi matn (AI bergan to'liq nom) yetarli
   }
-  return best.score && !best.tie ? best.id : null;
+  return b.score && !b.tie ? b.id : null;
+}
+
+// --- Diktovka / yozilgan ro'yxat: "ТТГ т4 свободный пролактин и глюкоза" → tahlillar ---
+// Vergul bo'lmasa ham ishlaydi: har joydan eng uzun mos keladigan so'zlar to'plami olinadi.
+
+const NUMS = {
+  bir: '1', один: '1', ikki: '2', два: '2', uch: '3', три: '3', tort: '4', четыре: '4', besh: '5', пять: '5',
+  olti: '6', шесть: '6', семь: '7', восемь: '8', девять: '9', десять: '10', двенадцать: '12',
+};
+// Faqat shu so'zlardan iborat topilmagan bo'lak ko'rsatilmaydi ("анализ на", "нужно сдать")
+const FILLER = new Set(
+  ['анализ', 'анализы', 'анализов', 'на', 'нужно', 'надо', 'сдать', 'сделать', 'и', 'а', 'также', 'ещё', 'еще', 'кровь',
+    'tahlil', 'tahlili', 'tahlillar', 'kerak', 'topshirish', 'va', 'ham', 'yana', 'тахлил', 'керак'].map(norm),
+);
+const JOINERS = /\s+(?:и|ва|va|плюс|ещё|еще|также|hamda|yana)\s+/gi;
+const MAX_SPAN = 6;
+
+export function parseList(index, text) {
+  const out = [];
+  const chunks = String(text ?? '')
+    .replace(JOINERS, ',')
+    .split(/[,;\n\r•]+|\.\s+|\.$/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  for (const chunk of chunks) {
+    const words = chunk
+      .split(/\s+/)
+      .map((w) => NUMS[w.toLowerCase().replace(/[ʻʼ‘’`'´.]/g, '')] ?? w)
+      .filter((w) => norm(w));
+    const spelled = words.map(spell);
+    let unknown = [];
+    const flush = () => {
+      if (unknown.some((w) => !FILLER.has(norm(w)))) {
+        const t = unknown.join(' ');
+        out.push({ text: t, id: null, options: suggest(index, t), guess: true });
+      }
+      unknown = [];
+    };
+    for (let i = 0; i < words.length; ) {
+      let hit = null;
+      let choice = null; // bitta so'z ikki tahlilga teng mos (IgM / IgG) — tanlash taklif qilinadi
+      for (let len = Math.min(MAX_SPAN, words.length - i); len >= 1 && !hit; len -= 1) {
+        for (const src of spelled.some((w, k) => w !== words[k]) ? [words, spelled] : [words]) {
+          const span = src.slice(i, i + len).join(' ');
+          const b = best(index, span, true);
+          if (b.score && !b.tie) {
+            hit = { text: words.slice(i, i + len).join(' '), id: b.id, len };
+            break;
+          }
+          const ids = b.tie ? b.ids : b.within;
+          const filler = words.slice(i, i + len).every((w) => FILLER.has(norm(w)));
+          if (!choice && !filler && ids.length && ids.length <= 6) choice = { text: words.slice(i, i + len).join(' '), ids, len };
+        }
+      }
+      if (hit) {
+        flush();
+        out.push({ text: hit.text, id: hit.id });
+        i += hit.len;
+      } else if (choice) {
+        flush();
+        out.push({ text: choice.text, id: null, options: choice.ids.slice(0, 6) });
+        i += choice.len;
+      } else {
+        unknown.push(words[i]);
+        i += 1;
+      }
+    }
+    flush();
+  }
+  // Bir xil tahlil ikki marta aytilsa — bittasi qoladi
+  const seen = new Set();
+  return out.filter((x) => !x.id || (!seen.has(x.id) && seen.add(x.id)));
 }

@@ -161,7 +161,7 @@ app.get('*', (req, res) => {
   if (/\.[a-z0-9]+$/i.test(req.path)) return res.status(404).end('Not found');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache');
-  if (req.path.startsWith('/admin') || req.path.startsWith('/natija') || req.path.startsWith('/app')) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  if (req.path.startsWith('/admin') || req.path.startsWith('/natija') || req.path.startsWith('/app') || req.path.startsWith('/kalkulyator')) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   // Mini App Telegram ichida ochiladi (Telegram Web/Desktop'da — iframe ichida): faqat Telegram'ga ruxsat
   if (/^\/app\/?$/.test(req.path)) {
     res.removeHeader('X-Frame-Options');

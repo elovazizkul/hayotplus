@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import SectionHeader from './SectionHeader.jsx';
 import RxScan from './RxScan.jsx';
+import ListCalc from './ListCalc.jsx';
 import { ui, useLang } from '../i18n.jsx';
 import { categories, tests, packages, formatPrice } from '../data/prices.js';
 import { scrollToId } from '../lib/api.js';
@@ -54,6 +55,8 @@ export default function Prices({ cart, onToggle, onAdd, onClear }) {
 
         {/* Yo'llanmani suratga olish (AI) — admin panelda o'chirilsa ko'rinmaydi */}
         <RxScan onAdd={onAdd} />
+        {/* Ro'yxatni aytish yoki yozish — AI'siz, bepul */}
+        <ListCalc onAdd={onAdd} />
 
         {/* Qidiruv va toifalar */}
         <div className="mb-space-lg flex flex-col gap-4 rounded-2xl bg-surface-container-lowest p-4 shadow-sm md:p-5">
