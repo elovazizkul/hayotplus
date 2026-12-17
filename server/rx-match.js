@@ -26,13 +26,19 @@ export function norm(s) {
 const STEM = 5;
 const tokens = (s) => norm(s).split(' ').filter((w) => w && !STOP.has(w)).map((w) => w.slice(0, STEM));
 
-// Qavs ichidagi va tashqarisidagi qism alohida ham solishtiriladi: "Антимюллеров гормон (АМГ)" = "АМГ"
+// Qavs ichidagi va tashqarisidagi qism alohida ham solishtiriladi: "Антимюллеров гормон (АМГ)" = "АМГ".
+// Faqat usul nomi bo'lgan qism ("(ИФА)", "(ИХЛА)", "(экспресс)") solishtirilmaydi: aks holda
+// "Антитела к аскаридам (ИФА)" = "Антитела к вирусу гепатита D (ИФА)" bo'lib qoladi.
+const METHOD_PIECE = new Set(['ifa', 'ixla', 'ekspress', 'ptsr', 'ifa ixla', 'kolichestvennii', 'kachestvennii']);
 function parts(name) {
   const s = String(name ?? '');
   const inner = [...s.matchAll(/\(([^)]*)\)/g)].map((m) => m[1]);
   const base = s.replace(/\([^)]*\)/g, ' ');
-  return { full: norm(s), pieces: [base, ...inner].map(norm).filter(Boolean) };
+  return { full: norm(s), pieces: [base, ...inner].map(norm).filter((p) => p && !METHOD_PIECE.has(p)) };
 }
+
+// So'z o'zaklari bir xil bo'lsa (kelishik qo'shimchasi farq qiladi): "аскаридам" = "аскариды"
+const stemKey = (s) => [...new Set(tokens(s))].sort().join(' ');
 
 export function buildIndex(tests) {
   return tests.map((t) => {
@@ -50,7 +56,8 @@ export function buildIndex(tests) {
     // Bo'sh joysiz ko'rinish: diktovka "т 4 свободный", "т т г" deb yozadi
     const compact = new Set([...full, ...aliases].map((x) => x.replace(/ /g, '')));
     const words = new Set([...names, ...aliases].flatMap(tokens));
-    return { id: t.id, full, pieces, aliases: new Set(aliases), compact, words, toks: new Set(tokens(names[0])) };
+    const stems = new Set([...aliases, ...names].map(stemKey).filter(Boolean));
+    return { id: t.id, full, pieces, aliases: new Set(aliases), compact, words, stems, toks: new Set(tokens(names[0])) };
   });
 }
 
@@ -62,6 +69,7 @@ function score(entry, q, strict) {
   if (q.compact && entry.compact.has(q.compact)) return 104;
   if (q.pieces.some((p) => entry.full.has(p) || entry.aliases.has(p))) return 100;
   if (q.pieces.some((p) => entry.pieces.has(p))) return 95;
+  if (!strict && q.stem && entry.stems.has(q.stem)) return 93; // faqat surat: diktovkada so'zlarni yutib yuboradi
   // So'zlar bo'yicha: biri ikkinchisining ichida bo'lsin va umumiy so'zlar yarmidan ko'p
   const qt = q.toks;
   if (!qt.size || !entry.toks.size) return 0;
@@ -74,7 +82,7 @@ function score(entry, q, strict) {
 
 function best(index, text, strict) {
   const p = parts(text);
-  const q = { full: p.full, pieces: p.pieces, compact: p.full.replace(/ /g, ''), toks: new Set(tokens(text)) };
+  const q = { full: p.full, pieces: p.pieces, compact: p.full.replace(/ /g, ''), stem: stemKey(text), toks: new Set(tokens(text)) };
   let b = { id: null, score: 0, tie: false, ids: [], within: [] };
   for (const e of index) {
     // so'rovning hamma so'zlari shu tahlil nomida bor ("микоплазма" → Микоплазма IgM, Микоплазма IgG)
@@ -112,7 +120,11 @@ const spell = (w) => {
   return SYLL.test(s) ? s.replace(new RegExp(Object.keys(LETTERS).sort((a, b) => b.length - a.length).join('|'), 'g'), (m) => LETTERS[m]) : w;
 };
 
-export function matchTest(index, ...texts) {
+// Usul/umumiy so'zlar: "ИФА на аскариды" = "аскариды". Faqat hech narsa topilmaganda olib tashlanadi.
+const METHOD = new Set(['ifa', 'analiz', 'issledovanie', 'opredelenie', 'antitela', 'at']);
+const stripMethod = (text) => norm(text).split(' ').filter((w) => w && !METHOD.has(w) && !STOP.has(w)).join(' ');
+
+function pick(index, texts) {
   let b = { id: null, score: 0, tie: false };
   for (const text of texts) {
     if (!String(text ?? '').trim()) continue;
@@ -122,6 +134,13 @@ export function matchTest(index, ...texts) {
     if (b.score >= 95 && !b.tie) break; // birinchi matn (AI bergan to'liq nom) yetarli
   }
   return b.score && !b.tie ? b.id : null;
+}
+
+export function matchTest(index, ...texts) {
+  const id = pick(index, texts);
+  if (id) return id;
+  const cleaned = texts.map(stripMethod).filter((t, i) => t && t !== norm(texts[i]));
+  return cleaned.length ? pick(index, cleaned) : null;
 }
 
 // --- Diktovka / yozilgan ro'yxat: "ТТГ т4 свободный пролактин и глюкоза" → tahlillar ---
