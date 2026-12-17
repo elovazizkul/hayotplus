@@ -44,10 +44,9 @@ export function buildIndex(tests) {
       full.add(p.full);
       p.pieces.forEach((x) => pieces.add(x));
     }
-    // Faqat vergul bilan ajratilgan iboralar qisqartma hisoblanadi (eski "uqt oak cbc" — saytdagi qidiruv uchun)
-    const aliases = String(t.keywords ?? '').includes(',')
-      ? String(t.keywords).split(/[,;]/).map(norm).filter(Boolean)
-      : [];
+    // Vergul bilan ajratilgan har bir ibora — qisqartma/sinonim. Bitta so'z (vergulsiz) ham hisoblanadi;
+    // eski "uqt oak cbc" kabi qiymat bitta zararsiz ibora bo'lib qoladi.
+    const aliases = String(t.keywords ?? '').split(/[,;]/).map(norm).filter(Boolean);
     // Bo'sh joysiz ko'rinish: diktovka "т 4 свободный", "т т г" deb yozadi
     const compact = new Set([...full, ...aliases].map((x) => x.replace(/ /g, '')));
     const words = new Set([...names, ...aliases].flatMap(tokens));
