@@ -1,17 +1,66 @@
 // Tahlillar ro'yxatini aytish (telefon klaviaturasidagi mikrofon) yoki yozish → narxlar va jami summa.
 // AI ishlatilmaydi: so'zlar narxlar ro'yxatidan kodda topiladi (server/rx-match.js — surat bilan bir xil lug'at).
 // Narxlar bo'limida (savatga qo'shish) va /kalkulyator sahifasida (xodimlar uchun, nusxa olish).
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { ui, useLang } from '../i18n.jsx';
 import { tests, formatPrice } from '../data/prices.js';
 import { buildIndex, parseList } from '../../server/rx-match.js';
 
 const L = ui.prices.list;
+// Brauzerning ovozni aniqlashi (Chrome — Google, Safari — Apple). Bo'lmasa — klaviatura mikrofoni.
+const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
 export default function ListCalc({ onAdd, page = false }) {
   const { t, lang } = useLang();
   const [text, setText] = useState('');
+  const [listening, setListening] = useState(false);
+  const [interim, setInterim] = useState('');
+  const [micNote, setMicNote] = useState(''); // 'keyboard' | 'denied' | 'error'
+  const recRef = useRef(null);
+  const areaRef = useRef(null);
+
+  useEffect(() => () => recRef.current?.abort(), []);
+
+  const dictate = () => {
+    if (listening) {
+      recRef.current?.stop();
+      return;
+    }
+    setMicNote('');
+    if (!SR) {
+      // Ovoz aniqlash yo'q (masalan, Telegram ichida) — klaviaturadagi mikrofonni ishlatish
+      setMicNote('keyboard');
+      areaRef.current?.focus();
+      return;
+    }
+    const rec = new SR();
+    rec.lang = lang === 'uz' ? 'uz-UZ' : 'ru-RU';
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.onresult = (e) => {
+      let fin = '';
+      let mid = '';
+      for (let i = e.resultIndex; i < e.results.length; i += 1) {
+        if (e.results[i].isFinal) fin += e.results[i][0].transcript;
+        else mid += e.results[i][0].transcript;
+      }
+      setInterim(mid);
+      if (fin.trim()) setText((s) => (s.trim() ? `${s.trim().replace(/,$/, '')}, ${fin.trim()}` : fin.trim()));
+    };
+    rec.onerror = (e) => setMicNote(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'denied' : e.error === 'no-speech' ? '' : 'error');
+    rec.onend = () => {
+      setListening(false);
+      setInterim('');
+    };
+    recRef.current = rec;
+    try {
+      rec.start();
+      setListening(true);
+    } catch {
+      setMicNote('keyboard');
+    }
+  };
   const [off, setOff] = useState(() => new Set()); // olib tashlangan tahlillar
   const [picked, setPicked] = useState({}); // "Qaysi biri?" tanlovi: matn → tahlil id
   const [copied, setCopied] = useState(false);
@@ -102,8 +151,26 @@ export default function ListCalc({ onAdd, page = false }) {
         <Icon name="mic" className="text-primary" /> {t(L.title)}
       </label>
       <p className="mb-3 text-body-sm text-on-surface-variant">{t(L.hint)}</p>
+      <button
+        type="button"
+        onClick={dictate}
+        aria-pressed={listening}
+        className={`mb-3 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-ui text-label-lg shadow-sm transition-colors sm:w-auto ${
+          listening ? 'animate-pulse bg-error text-on-error' : 'bg-primary text-on-primary hover:bg-primary-container'
+        }`}
+      >
+        <Icon name={listening ? 'stop_circle' : 'mic'} size={22} /> {t(listening ? L.listening : L.dictate)}
+      </button>
+      {interim && <p className="mb-2 text-body-sm italic text-on-surface-variant">{interim}…</p>}
+      {micNote && (
+        <p className="mb-2 flex items-start gap-2 rounded-xl bg-surface-container-low px-3 py-2 text-body-sm text-on-surface" role="status">
+          <Icon name="info" size={18} className="mt-px text-primary" />
+          {t(micNote === 'denied' ? L.micDenied : micNote === 'keyboard' ? L.micKeyboard : L.micError)}
+        </p>
+      )}
       <div className="relative">
         <textarea
+          ref={areaRef}
           id="list-calc"
           value={text}
           onChange={(e) => setText(e.target.value)}

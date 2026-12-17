@@ -193,10 +193,24 @@ export const ui = {
     list: {
       title: { uz: 'Tahlillar roʻyxatini ayting yoki yozing', ru: 'Надиктуйте или напишите список анализов' },
       hint: {
-        uz: 'Telefon klaviaturasidagi mikrofonni bosing va ayting: «TTG, T4 erkin, prolaktin, glyukoza». Narxi va jami summa darhol chiqadi.',
-        ru: 'Нажмите микрофон на клавиатуре телефона и скажите: «ТТГ, Т4 свободный, пролактин, глюкоза». Цены и сумма появятся сразу.',
+        uz: '«Ovoz bilan aytish» tugmasini bosing va ayting: «TTG, T4 erkin, prolaktin, glyukoza». Narxi va jami summa darhol chiqadi.',
+        ru: 'Нажмите «Диктовать» и скажите: «ТТГ, Т4 свободный, пролактин, глюкоза». Цены и сумма появятся сразу.',
       },
       placeholder: { uz: 'Masalan: TTG, T4 erkin, prolaktin, glyukoza', ru: 'Например: ТТГ, Т4 свободный, пролактин, глюкоза' },
+      dictate: { uz: 'Ovoz bilan aytish', ru: 'Диктовать' },
+      listening: { uz: 'Eshityapman… toʻxtatish uchun bosing', ru: 'Слушаю… нажмите, чтобы остановить' },
+      micKeyboard: {
+        uz: 'Bu brauzerda ovoz tugmasi ishlamaydi. Pastdagi maydonni bosing va klaviaturadagi mikrofon belgisini bosing.',
+        ru: 'В этом браузере кнопка голоса не работает. Нажмите на поле ниже и затем на значок микрофона на клавиатуре.',
+      },
+      micDenied: {
+        uz: 'Mikrofonga ruxsat berilmagan. Brauzer sozlamalarida ruxsat bering yoki klaviaturadagi mikrofondan foydalaning.',
+        ru: 'Нет доступа к микрофону. Разрешите его в настройках браузера или используйте микрофон на клавиатуре.',
+      },
+      micError: {
+        uz: 'Ovozni aniqlab boʻlmadi. Yana urinib koʻring yoki klaviaturadagi mikrofondan foydalaning.',
+        ru: 'Не удалось распознать голос. Попробуйте ещё раз или используйте микрофон на клавиатуре.',
+      },
       heard: { uz: 'Aytilgan', ru: 'Сказано' },
       choose: { uz: 'Qaysi biri?', ru: 'Какой именно?' },
       notFound: {
