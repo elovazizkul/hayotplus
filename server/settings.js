@@ -29,9 +29,10 @@ export const SETTINGS = [
   { key: 'interpret.daily_limit', group: 'interpret', label: 'Kunlik izohlar chegarasi', type: 'int', default: '300', hint: 'Oshib ketsa, ertagacha izoh berilmaydi. OpenAI xarajatini nazorat qiladi.' },
 
   { key: 'rx.enabled', group: 'rx', label: '“Yoʻllanmani suratga olish” tugmasi yoqilgan (Narxlar boʻlimida)', type: 'bool', default: 'true', hint: 'Anthropic API kaliti “AI, Telegram, n8n” boʻlimidagi bilan bir xil. Kalit boʻlmasa, tugma saytda koʻrinmaydi.' },
-  { key: 'rx.model', group: 'rx', label: 'Suratni oʻqiydigan model', type: 'select', options: MODELS, default: 'claude-sonnet-5-5', hint: 'Sinovda: Sonnet ~90% toʻgʻri, ~0,4 sent/surat; Opus ~100%, ~1 sent; Haiku arzon, lekin boshqa tahlilni “oʻylab topadi” — tavsiya etilmaydi.' },
+  { key: 'rx.model', group: 'rx', label: 'Suratni oʻqiydigan model', type: 'select', options: MODELS, default: 'claude-sonnet-5-5', hint: '22 surat sinovi (2026-12-17): Sonnet ~84% toʻgʻri, ~0,6 sent/surat; Opus ~99%, ~1,5 sent; Haiku arzon, lekin boshqa tahlilni “oʻylab topadi” — tavsiya etilmaydi.' },
   { key: 'rx.per_device', group: 'rx', label: 'Bitta odam (qurilma) kuniga nechta surat yubora oladi', type: 'int', default: '1', hint: 'AI javob bermasa yoki suratda tahlil topilmasa, surat hisobga olinmaydi (lekin jami urinishlar — bu sonning 3 barobaridan oshmaydi).' },
   { key: 'rx.daily_limit', group: 'rx', label: 'Butun sayt boʻyicha kunlik chegara (AI soʻrovlari)', type: 'int', default: '30', hint: 'Har bir yuborilgan surat hisoblanadi (tahlil topilmaganlari ham). Oshib ketsa, ertagacha “bugungi limit tugadi” deydi. Sonnet bilan 30 surat ≈ 12 sent/kun — oyiga 3,6 $ dan oshmaydi.' },
+  { key: 'rx.gemini_key', group: 'rx', label: 'Google Gemini API kaliti (sinov uchun)', type: 'secret', hint: 'aistudio.google.com → Get API key. Hozircha faqat Gemini bilan solishtirish sinovi uchun; saytdagi tugma Claude bilan ishlaydi. Bemor suratlari uchun pullik (billing yoqilgan) kalit kerak — bepul kalitda Google maʼlumotdan oʻqitish uchun foydalanishi mumkin.' },
 
   { key: 'bot.enabled', group: 'bot', label: 'Natijalar boti yoqilgan (saytda “Telegram’ga yuborish” tugmasi)', type: 'bool', default: 'false' },
   { key: 'bot.username', group: 'bot', label: 'Bot nomi (@ belgisisiz)', type: 'text', hint: 'Masalan: hayotplus_natija_bot' },
