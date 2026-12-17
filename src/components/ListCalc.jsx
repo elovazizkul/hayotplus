@@ -9,7 +9,9 @@ import { buildIndex, parseList } from '../../server/rx-match.js';
 
 const L = ui.prices.list;
 // Brauzerning ovozni aniqlashi (Chrome — Google, Safari — Apple). Bo'lmasa — klaviatura mikrofoni.
-const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
+const getSR = () => (typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null);
+const MAX_MS = 120000; // bitta yozuv 2 daqiqagacha
+const LANG_KEY = 'hp_dictate_lang';
 
 export default function ListCalc({ onAdd, page = false }) {
   const { t, lang } = useLang();
@@ -17,47 +19,159 @@ export default function ListCalc({ onAdd, page = false }) {
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState('');
   const [micNote, setMicNote] = useState(''); // 'keyboard' | 'denied' | 'error'
+  const [secs, setSecs] = useState(0);
+  // Tahlil nomlari odatda ruscha aytiladi — standart rus tili, o'zbekcha tanlansa eslab qolinadi
+  const [speech, setSpeech] = useState(() => {
+    try {
+      return localStorage.getItem(LANG_KEY) || 'ru';
+    } catch {
+      return 'ru';
+    }
+  });
   const recRef = useRef(null);
   const areaRef = useRef(null);
+  const wantRef = useRef(false); // xodim "to'xtatish"ni bosmaguncha qayta ishga tushiriladi
+  const startRef = useRef(0);
+  const timerRef = useRef(null);
+  const indexRef = useRef(null);
+  const quickRef = useRef(0);
 
-  useEffect(() => () => recRef.current?.abort(), []);
+  const finish = () => {
+    wantRef.current = false;
+    clearInterval(timerRef.current);
+    setListening(false);
+    setInterim('');
+  };
+  useEffect(
+    () => () => {
+      wantRef.current = false;
+      clearInterval(timerRef.current);
+      recRef.current?.abort();
+    },
+    [],
+  );
+
+  const chooseSpeech = (v) => {
+    setSpeech(v);
+    try {
+      localStorage.setItem(LANG_KEY, v);
+    } catch {
+      /* private rejim */
+    }
+  };
+
+  // Brauzer bir nechta variant beradi ("тэтэгэ" / "те те ге" / "титигэ") — narxlarda ko'proq
+  // tahlil topilgan variant olinadi
+  const bestAlt = (result) => {
+    let best = result[0].transcript;
+    let bestScore = -Infinity;
+    for (let k = 0; k < result.length; k += 1) {
+      const s = result[k].transcript;
+      const rows = parseList(indexRef.current, s);
+      const score = rows.reduce((n, r) => n + (r.id ? 2 : r.guess ? -1 : 1), 0);
+      if (score > bestScore) {
+        bestScore = score;
+        best = s;
+      }
+    }
+    return best;
+  };
+
+  const listen = () => {
+    const Rec = getSR();
+    const rec = new Rec();
+    rec.lang = speech === 'uz' ? 'uz-UZ' : 'ru-RU';
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 5;
+    let prevFinal = ''; // Android Chrome ba'zan oldingi matnni qayta yuboradi — takrorni kesamiz
+    const began = Date.now();
+    let heard = false;
+    rec.onresult = (e) => {
+      heard = true;
+      let mid = '';
+      for (let i = e.resultIndex; i < e.results.length; i += 1) {
+        const res = e.results[i];
+        if (!res.isFinal) {
+          mid += res[0].transcript;
+          continue;
+        }
+        let fin = bestAlt(res).trim();
+        const raw = res[0].transcript.trim();
+        if (prevFinal && raw.toLowerCase().startsWith(prevFinal.toLowerCase())) {
+          fin = raw.slice(prevFinal.length).trim();
+        }
+        prevFinal = raw;
+        if (fin) setText((s) => (s.trim() ? `${s.trim().replace(/,$/, '')}, ${fin}` : fin));
+      }
+      setInterim(mid);
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        setMicNote('denied');
+        finish();
+      } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
+        setMicNote('error');
+      }
+    };
+    // Brauzer jimlikdan keyin o'zi to'xtaydi — xodim bosmaguncha va 2 daqiqa o'tmaguncha davom etamiz
+    rec.onend = () => {
+      setInterim('');
+      // Darhol va so'zsiz tugasa (internet yo'q va h.k.) — 3 martadan keyin cheksiz qayta urinmaymiz
+      quickRef.current = !heard && Date.now() - began < 1500 ? quickRef.current + 1 : 0;
+      if (quickRef.current >= 3) {
+        setMicNote('error');
+        finish();
+        return;
+      }
+      if (wantRef.current && Date.now() - startRef.current < MAX_MS) {
+        setTimeout(() => {
+          if (!wantRef.current) return finish();
+          try {
+            listen();
+          } catch {
+            finish();
+          }
+        }, 250);
+        return;
+      }
+      finish();
+    };
+    recRef.current = rec;
+    rec.start();
+  };
 
   const dictate = () => {
     if (listening) {
+      wantRef.current = false;
       recRef.current?.stop();
       return;
     }
     setMicNote('');
-    if (!SR) {
+    if (!getSR()) {
       // Ovoz aniqlash yo'q (masalan, Telegram ichida) — klaviaturadagi mikrofonni ishlatish
       setMicNote('keyboard');
       areaRef.current?.focus();
       return;
     }
-    const rec = new SR();
-    rec.lang = lang === 'uz' ? 'uz-UZ' : 'ru-RU';
-    rec.interimResults = true;
-    rec.maxAlternatives = 1;
-    rec.onresult = (e) => {
-      let fin = '';
-      let mid = '';
-      for (let i = e.resultIndex; i < e.results.length; i += 1) {
-        if (e.results[i].isFinal) fin += e.results[i][0].transcript;
-        else mid += e.results[i][0].transcript;
+    wantRef.current = true;
+    quickRef.current = 0;
+    startRef.current = Date.now();
+    setSecs(0);
+    clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      const s = Math.floor((Date.now() - startRef.current) / 1000);
+      setSecs(s);
+      if (s * 1000 >= MAX_MS) {
+        wantRef.current = false;
+        recRef.current?.stop();
       }
-      setInterim(mid);
-      if (fin.trim()) setText((s) => (s.trim() ? `${s.trim().replace(/,$/, '')}, ${fin.trim()}` : fin.trim()));
-    };
-    rec.onerror = (e) => setMicNote(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'denied' : e.error === 'no-speech' ? '' : 'error');
-    rec.onend = () => {
-      setListening(false);
-      setInterim('');
-    };
-    recRef.current = rec;
+    }, 500);
     try {
-      rec.start();
+      listen();
       setListening(true);
     } catch {
+      finish();
       setMicNote('keyboard');
     }
   };
@@ -67,6 +181,7 @@ export default function ListCalc({ onAdd, page = false }) {
 
   const byId = useMemo(() => new Map(tests.map((x) => [x.id, x])), []);
   const index = useMemo(() => buildIndex(tests), []);
+  indexRef.current = index;
   const rows = useMemo(() => parseList(index, text), [index, text]);
 
   const chosen = [];
@@ -151,6 +266,28 @@ export default function ListCalc({ onAdd, page = false }) {
         <Icon name="mic" className="text-primary" /> {t(L.title)}
       </label>
       <p className="mb-3 text-body-sm text-on-surface-variant">{t(L.hint)}</p>
+      {getSR() && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-body-sm text-on-surface-variant">
+          <span>{t(L.speechLang)}</span>
+          {[
+            ['ru', L.speechRu],
+            ['uz', L.speechUz],
+          ].map(([v, label]) => (
+            <button
+              key={v}
+              type="button"
+              disabled={listening}
+              onClick={() => chooseSpeech(v)}
+              aria-pressed={speech === v}
+              className={`rounded-full px-3 py-1 font-ui text-label-md ${
+                speech === v ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface hover:bg-surface-container-high'
+              } disabled:opacity-60`}
+            >
+              {t(label)}
+            </button>
+          ))}
+        </div>
+      )}
       <button
         type="button"
         onClick={dictate}
@@ -159,8 +296,10 @@ export default function ListCalc({ onAdd, page = false }) {
           listening ? 'animate-pulse bg-error text-on-error' : 'bg-primary text-on-primary hover:bg-primary-container'
         }`}
       >
-        <Icon name={listening ? 'stop_circle' : 'mic'} size={22} /> {t(listening ? L.listening : L.dictate)}
+        <Icon name={listening ? 'stop_circle' : 'mic'} size={22} />{' '}
+        {listening ? t(L.listening, { s: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` }) : t(L.dictate)}
       </button>
+      {listening && <p className="mb-2 text-body-sm text-on-surface-variant">{t(L.tip)}</p>}
       {interim && <p className="mb-2 text-body-sm italic text-on-surface-variant">{interim}…</p>}
       {micNote && (
         <p className="mb-2 flex items-start gap-2 rounded-xl bg-surface-container-low px-3 py-2 text-body-sm text-on-surface" role="status">

@@ -198,7 +198,14 @@ export const ui = {
       },
       placeholder: { uz: 'Masalan: TTG, T4 erkin, prolaktin, glyukoza', ru: 'Например: ТТГ, Т4 свободный, пролактин, глюкоза' },
       dictate: { uz: 'Ovoz bilan aytish', ru: 'Диктовать' },
-      listening: { uz: 'Eshityapman… toʻxtatish uchun bosing', ru: 'Слушаю… нажмите, чтобы остановить' },
+      listening: { uz: 'Eshityapman ({s}) — tugatgach bosing', ru: 'Слушаю ({s}) — нажмите, когда закончите' },
+      speechLang: { uz: 'Qaysi tilda aytasiz:', ru: 'На каком языке говорите:' },
+      speechRu: { uz: 'Ruscha', ru: 'Русский' },
+      speechUz: { uz: 'Oʻzbekcha', ru: 'Узбекский' },
+      tip: {
+        uz: 'Aniq va shoshmasdan ayting, har tahlildan keyin biroz toʻxtang. 2 daqiqagacha gapirish mumkin.',
+        ru: 'Говорите чётко, не спеша, с небольшой паузой после каждого анализа. Можно говорить до 2 минут.',
+      },
       micKeyboard: {
         uz: 'Bu brauzerda ovoz tugmasi ishlamaydi. Pastdagi maydonni bosing va klaviaturadagi mikrofon belgisini bosing.',
         ru: 'В этом браузере кнопка голоса не работает. Нажмите на поле ниже и затем на значок микрофона на клавиатуре.',
