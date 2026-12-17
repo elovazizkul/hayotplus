@@ -144,6 +144,52 @@ export const ui = {
     cartTotal: { uz: 'Jami', ru: 'Итого' },
     cartGo: { uz: 'Buyurtmani rasmiylashtirish', ru: 'Оформить заявку' },
     cartClear: { uz: 'Tozalash', ru: 'Очистить' },
+    rx: {
+      title: { uz: 'Shifokor yoʻllanmasi bormi?', ru: 'Есть направление от врача?' },
+      text: {
+        uz: 'Suratga oling — AI tahlillarni oʻqib, narxi bilan roʻyxat tuzib beradi.',
+        ru: 'Сфотографируйте — AI прочитает анализы и составит список с ценами.',
+      },
+      button: { uz: 'Yoʻllanmani suratga olish', ru: 'Сфотографировать направление' },
+      privacy: {
+        uz: 'Ism-familiyangizni yoping. Surat saqlanmaydi. Kuniga {n} ta surat.',
+        ru: 'Закройте ФИО. Фото не сохраняется. До {n} фото в день.',
+      },
+      reading: { uz: 'AI yoʻllanmani oʻqiyapti… (10–30 soniya)', ru: 'AI читает направление… (10–30 секунд)' },
+      found: { uz: 'Yoʻllanmada topilgan tahlillar', ru: 'Анализы из направления' },
+      check: { uz: 'tekshiring', ru: 'проверьте' },
+      written: { uz: 'Yozilgan', ru: 'Написано' },
+      notInList: {
+        uz: 'Narxlar roʻyxatida topilmadi — administratordan soʻrang',
+        ru: 'Нет в прайсе или не разобрано — уточните у администратора',
+      },
+      total: { uz: 'Belgilanganlar jami', ru: 'Итого за отмеченные' },
+      add: { uz: 'Savatga qoʻshish', ru: 'Добавить в корзину' },
+      again: { uz: 'Boshqa surat', ru: 'Другое фото' },
+      close: { uz: 'Yopish', ru: 'Закрыть' },
+      warn: {
+        uz: 'AI xato qilishi mumkin — roʻyxatni yoʻllanma bilan solishtiring. Aniq roʻyxatni filialda tasdiqlaydi.',
+        ru: 'AI может ошибиться — сверьте список с направлением. Окончательный список подтвердят в филиале.',
+      },
+      errEmpty: {
+        uz: 'Suratda tahlillar topilmadi. Yoʻllanmani yorugʻ joyda, yaqinroqdan, toʻgʻri suratga oling.',
+        ru: 'На фото не найдено анализов. Сфотографируйте направление ближе, при хорошем свете и ровно.',
+      },
+      errDevice: {
+        uz: 'Bugungi surat limiti tugadi. Ertaga urinib koʻring yoki tahlillarni qidiruvdan toping.',
+        ru: 'Лимит фото на сегодня исчерпан. Попробуйте завтра или найдите анализы через поиск.',
+      },
+      errSite: {
+        uz: 'Bugun xizmat band. Tahlillarni qidiruvdan toping yoki bizga qoʻngʻiroq qiling.',
+        ru: 'Сегодня сервис перегружен. Найдите анализы через поиск или позвоните нам.',
+      },
+      errAi: {
+        uz: 'AI hozir javob bermadi. Birozdan keyin qayta urinib koʻring (urinish hisobga olinmadi).',
+        ru: 'AI сейчас не ответил. Попробуйте чуть позже (попытка не засчитана).',
+      },
+      errImage: { uz: 'Suratni ochib boʻlmadi. Boshqa surat tanlang.', ru: 'Не удалось открыть фото. Выберите другое.' },
+      errNet: { uz: 'Internet bilan bogʻlanishda xato. Qayta urinib koʻring.', ru: 'Ошибка связи. Попробуйте ещё раз.' },
+    },
   },
   vacc: {
     eyebrow: { uz: 'Xavfsiz profilaktika', ru: 'Безопасная профилактика' },

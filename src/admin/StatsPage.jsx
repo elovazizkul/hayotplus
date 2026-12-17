@@ -12,6 +12,9 @@ const CARDS = [
   { id: 'results', label: 'Natijalar koʻrildi', hint: 'QR/havola orqali natija ochildi', metrics: ['results:ok'] },
   { id: 'ai', label: 'AI izohlar', hint: 'Yangi + takroriy (keshdan)', metrics: ['ai:new', 'ai:cached'] },
   { id: 'aiNew', label: 'AI izoh: yangi', hint: 'n8n/OpenAI ishlatildi', metrics: ['ai:new'] },
+  { id: 'rx', label: 'Yoʻllanma surati: oʻqildi', hint: 'Narxlar boʻlimida surat yuborildi va AI tahlillarni topdi', metrics: ['rx:ok'] },
+  { id: 'rxItems', label: 'Yoʻllanma: topilgan tahlillar', hint: 'Jami qatorlar; “narxlarda topilmadi” — alohida', metrics: ['rx:items'] },
+  { id: 'rxUnmatched', label: 'Yoʻllanma: narxlarda topilmadi', hint: 'AI oʻqidi, lekin narxlar roʻyxatidan topilmadi — qisqartmani “Qidiruv soʻzlari”ga qoʻshing', metrics: ['rx:unmatched'] },
   { id: 'pending', label: 'Natija hali tayyor emas', hint: 'QR skanerlandi, lekin tahlil hali bajarilmoqda', metrics: ['results:pending'] },
   { id: 'botLink', label: '“Telegram’ga yuborish” bosildi', hint: 'Natijalar botiga havola yaratildi', metrics: ['bot:link'] },
   { id: 'botPdf', label: 'Bot: PDF yuborildi', hint: 'Bemor Telegram’da natijani oldi', metrics: ['bot:pdf'] },
@@ -28,7 +31,7 @@ const CARDS = [
   { id: 'copyError', label: 'Nusxa: yuborilmadi yoki oʻchirilmadi', hint: 'Ism yashirilmadi, guruh yoki admin-bot xatosi — bot loglarini tekshiring', metrics: ['copy:error'] },
   { id: 'fbAsked', label: 'Baho soʻraldi', hint: 'Ertasi kuni', metrics: ['fb:asked'] },
   { id: 'fbAnswer', label: 'Baho berildi', hint: 'Batafsil: “Bemor baholari”', metrics: ['fb:answer'] },
-  { id: 'errors', label: 'Muammolar', hint: 'AI xatosi, kunlik chegara, topilmagan natija, bot xatosi', metrics: ['ai:error', 'ai:limit', 'results:notfound', 'bot:error'] },
+  { id: 'errors', label: 'Muammolar', hint: 'AI xatosi, kunlik chegara, topilmagan natija, bot xatosi, yoʻllanma surati xatosi', metrics: ['ai:error', 'ai:limit', 'results:notfound', 'bot:error', 'rx:error'] },
   { id: 'oldVisitors', label: 'Eski hisob: noyob tashriflar (tuzatishgacha)', hint: 'Robotlar ham sanalgan — odamlar soni emas. Endi oʻzgarmaydi', metrics: ['uniq:site'] },
   { id: 'oldViews', label: 'Eski hisob: sahifa ochilishlari (tuzatishgacha)', hint: 'Bosh sahifa + “Natija”, robotlar bilan', metrics: ['view:home', 'view:natija'] },
 ];

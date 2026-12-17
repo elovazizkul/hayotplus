@@ -22,6 +22,7 @@ import admin from './admin.js';
 import mcp from './mcp.js';
 import interpret, { purgeOldInterpretations } from './interpret.js';
 import botLink from './bot/link.js';
+import rx from './rx.js';
 import miniApp from './bot/app-api.js';
 import { purgeVisitMarks, trackHuman, trackOpen } from './stats.js';
 import { handleChat } from '../api/chat.js';
@@ -118,6 +119,7 @@ app.post('/api/visit', rateLimit({ windowMs: 60000, max: 60 }), express.json({ l
   res.status(204).end();
 });
 
+app.use('/api/rx', express.json({ limit: '3mb' }), rx); // yo'llanma surati — faqat shu yo'l katta so'rov qabul qiladi
 app.use('/api', json, interpret);
 app.use('/api', json, botLink);
 app.use('/api/app', json, miniApp); // Telegram Mini App "Mening tahlillarim"

@@ -62,6 +62,7 @@ export const METRICS = [
   'bot:link', 'bot:start', 'bot:pdf', 'bot:auto', 'bot:updated', 'bot:operator', 'bot:expired', 'bot:pending', 'bot:error',
   'copy:sent', 'copy:error', 'bot:guide', 'fb:asked', 'fb:answer',
   'lab:rows', 'bot:deleted', 'bot:summary', 'bot:remind', 'bot:report',
+  'rx:ok', 'rx:empty', 'rx:items', 'rx:unmatched', 'rx:limit', 'rx:error',
 ];
 
 // Oxirgi `days` kun: har kun bo'yicha qatorlar + bugun / 7 / 30 kun / jami yig'indilar

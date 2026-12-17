@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import SectionHeader from './SectionHeader.jsx';
+import RxScan from './RxScan.jsx';
 import { ui, useLang } from '../i18n.jsx';
 import { categories, tests, packages, formatPrice } from '../data/prices.js';
 import { scrollToId } from '../lib/api.js';
@@ -50,6 +51,9 @@ export default function Prices({ cart, onToggle, onAdd, onClear }) {
     <section id="narxlar" className="bg-surface-container-low/40 py-space-xl md:py-16">
       <div className="container-page">
         <SectionHeader eyebrow={t(ui.prices.eyebrow)} title={t(ui.prices.title)} text={t(ui.prices.text)} />
+
+        {/* Yo'llanmani suratga olish (AI) — admin panelda o'chirilsa ko'rinmaydi */}
+        <RxScan onAdd={onAdd} />
 
         {/* Qidiruv va toifalar */}
         <div className="mb-space-lg flex flex-col gap-4 rounded-2xl bg-surface-container-lowest p-4 shadow-sm md:p-5">

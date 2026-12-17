@@ -28,6 +28,11 @@ export const SETTINGS = [
   { key: 'interpret.token', group: 'interpret', label: 'X-HPM-Token paroli', type: 'secret', hint: 'n8n dagi Header Auth paroli bilan bir xil boʻlsin.' },
   { key: 'interpret.daily_limit', group: 'interpret', label: 'Kunlik izohlar chegarasi', type: 'int', default: '300', hint: 'Oshib ketsa, ertagacha izoh berilmaydi. OpenAI xarajatini nazorat qiladi.' },
 
+  { key: 'rx.enabled', group: 'rx', label: '“Yoʻllanmani suratga olish” tugmasi yoqilgan (Narxlar boʻlimida)', type: 'bool', default: 'true', hint: 'Anthropic API kaliti “AI, Telegram, n8n” boʻlimidagi bilan bir xil. Kalit boʻlmasa, tugma saytda koʻrinmaydi.' },
+  { key: 'rx.model', group: 'rx', label: 'Suratni oʻqiydigan model', type: 'select', options: MODELS, default: 'claude-sonnet-5-5', hint: 'Sinovda: Sonnet ~90% toʻgʻri, ~0,4 sent/surat; Opus ~100%, ~1 sent; Haiku arzon, lekin boshqa tahlilni “oʻylab topadi” — tavsiya etilmaydi.' },
+  { key: 'rx.per_device', group: 'rx', label: 'Bitta odam (qurilma) kuniga nechta surat yubora oladi', type: 'int', default: '1', hint: 'AI javob bermasa yoki suratda tahlil topilmasa, surat hisobga olinmaydi (lekin jami urinishlar — bu sonning 3 barobaridan oshmaydi).' },
+  { key: 'rx.daily_limit', group: 'rx', label: 'Butun sayt boʻyicha kunlik chegara (AI soʻrovlari)', type: 'int', default: '30', hint: 'Har bir yuborilgan surat hisoblanadi (tahlil topilmaganlari ham). Oshib ketsa, ertagacha “bugungi limit tugadi” deydi. Sonnet bilan 30 surat ≈ 12 sent/kun — oyiga 3,6 $ dan oshmaydi.' },
+
   { key: 'bot.enabled', group: 'bot', label: 'Natijalar boti yoqilgan (saytda “Telegram’ga yuborish” tugmasi)', type: 'bool', default: 'false' },
   { key: 'bot.username', group: 'bot', label: 'Bot nomi (@ belgisisiz)', type: 'text', hint: 'Masalan: hayotplus_natija_bot' },
   { key: 'bot.token', group: 'bot', label: 'Bot tokeni', type: 'secret', hint: '@BotFather → /newbot. Arizalar boti (@hayotpluslab_bot) emas — bemorlar uchun alohida bot.' },

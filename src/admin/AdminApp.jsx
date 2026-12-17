@@ -22,6 +22,7 @@ const NAV = [
   { id: 'faq', icon: 'quiz' },
   { id: 'site', label: 'Sayt sozlamalari', icon: 'tune' },
   { id: 'integrations', label: 'AI, Telegram, n8n', icon: 'smart_toy' },
+  { id: 'rx', label: 'Yoʻllanma surati (AI)', icon: 'document_scanner' },
   { id: 'bot', label: 'Natijalar boti', icon: 'send' },
   { id: 'copies', label: 'Nusxa va baholar', icon: 'fact_check' },
   { id: 'bot_copies', icon: 'file_copy' },
@@ -226,6 +227,14 @@ export default function AdminApp() {
                 { path: '/test/telegram', label: 'Telegramni tekshirish' },
                 { path: '/test/interpret', label: 'n8n izohni tekshirish' },
               ]}
+            />
+          )}
+          {page === 'rx' && (
+            <SettingsPage
+              key="rx"
+              title="Yoʻllanmani suratga olish (AI)"
+              subtitle="Narxlar boʻlimida bemor shifokor yoʻllanmasini suratga oladi — AI tahlillarni oʻqiydi, sayt ularni narxlar roʻyxatidan topib savatga qoʻyishni taklif qiladi. Surat saqlanmaydi. Qisqartmalar (masalan “ан кр”, “т4 св”): Tahlillar → “Qidiruv soʻzlari”, vergul bilan."
+              groups={['rx']}
             />
           )}
           {page === 'bot' && (
