@@ -15,6 +15,7 @@ const CARDS = [
   { id: 'rx', label: 'Yoʻllanma surati: oʻqildi', hint: 'Narxlar boʻlimida surat yuborildi va AI tahlillarni topdi', metrics: ['rx:ok'] },
   { id: 'rxItems', label: 'Yoʻllanma: topilgan tahlillar', hint: 'Jami qatorlar; “narxlarda topilmadi” — alohida', metrics: ['rx:items'] },
   { id: 'rxUnmatched', label: 'Yoʻllanma: narxlarda topilmadi', hint: 'AI oʻqidi, lekin narxlar roʻyxatidan topilmadi — qisqartmani “Qidiruv soʻzlari”ga qoʻshing', metrics: ['rx:unmatched'] },
+  { id: 'stt', label: 'Diktovka (OpenAI)', hint: 'Ovoz OpenAI orqali matnga aylantirildi', metrics: ['stt:ok'] },
   { id: 'pending', label: 'Natija hali tayyor emas', hint: 'QR skanerlandi, lekin tahlil hali bajarilmoqda', metrics: ['results:pending'] },
   { id: 'botLink', label: '“Telegram’ga yuborish” bosildi', hint: 'Natijalar botiga havola yaratildi', metrics: ['bot:link'] },
   { id: 'botPdf', label: 'Bot: PDF yuborildi', hint: 'Bemor Telegram’da natijani oldi', metrics: ['bot:pdf'] },

@@ -143,6 +143,22 @@ admin.post('/test/copy', wrap(async (req, res) => {
 }));
 
 // Namuna natijalar bilan (bemor ma'lumotisiz) n8n ni tekshiradi
+// OpenAI kaliti va model mavjudligi (pul sarflanmaydi)
+admin.post('/test/stt', wrap(async (req, res) => {
+  const cfg = await getConfig();
+  if (!cfg['stt.api_key']) return res.status(400).json({ error: 'OpenAI kaliti kiritilmagan' });
+  const model = cfg['stt.model'] || 'gpt-4o-mini-transcribe';
+  const r = await fetch(`https://api.openai.com/v1/models/${encodeURIComponent(model)}`, {
+    headers: { authorization: `Bearer ${cfg['stt.api_key']}` },
+    signal: AbortSignal.timeout(20000),
+  }).catch((err) => ({ ok: false, status: err.name === 'TimeoutError' ? 'vaqt tugadi' : err.message }));
+  if (!r.ok) {
+    const data = r.json ? await r.json().catch(() => null) : null;
+    return res.status(400).json({ error: `OpenAI rad etdi: ${data?.error?.message || r.status}` });
+  }
+  res.json({ ok: true, reply: 'Kalit ishlayapti. Endi /kalkulyator sahifasida “Диктовать” tugmasini sinab koʻring.', model });
+}));
+
 admin.post('/test/interpret', wrap(async (req, res) => {
   const cfg = await getConfig();
   if (!cfg['interpret.webhook_url'] || !cfg['interpret.token']) return res.status(400).json({ error: 'n8n manzili yoki parol kiritilmagan' });

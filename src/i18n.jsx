@@ -218,6 +218,20 @@ export const ui = {
         uz: 'Ovozni aniqlab boʻlmadi. Yana urinib koʻring yoki klaviaturadagi mikrofondan foydalaning.',
         ru: 'Не удалось распознать голос. Попробуйте ещё раз или используйте микрофон на клавиатуре.',
       },
+      recording: { uz: 'Yozyapman ({s}) — tugatgach bosing', ru: 'Записываю ({s}) — нажмите, когда закончите' },
+      sending: { uz: 'Matnga aylantirilmoqda…', ru: 'Распознаю…' },
+      recTip: {
+        uz: 'Tahlillarni ketma-ket ayting, tugatgach tugmani bosing — matn 1–3 soniyada chiqadi. 2 daqiqagacha. Bemor ism-familiyasini aytmang.',
+        ru: 'Перечислите анализы и нажмите кнопку — текст появится через 1–3 секунды. До 2 минут. ФИО пациента не называйте.',
+      },
+      micEmpty: {
+        uz: 'Hech narsa eshitilmadi. Yana urinib koʻring, telefonni yaqinroq tuting.',
+        ru: 'Ничего не услышано. Попробуйте ещё раз, держите телефон ближе.',
+      },
+      micCloud: {
+        uz: 'Ovozni serverda aniqlab boʻlmadi. Yana bosing — endi telefonning oʻzi aniqlaydi.',
+        ru: 'Сервер не смог распознать голос. Нажмите ещё раз — теперь распознает сам телефон.',
+      },
       heard: { uz: 'Aytilgan', ru: 'Сказано' },
       choose: { uz: 'Qaysi biri?', ru: 'Какой именно?' },
       notFound: {

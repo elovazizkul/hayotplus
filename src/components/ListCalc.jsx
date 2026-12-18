@@ -10,6 +10,9 @@ import { buildIndex, parseList } from '../../server/rx-match.js';
 const L = ui.prices.list;
 // Brauzerning ovozni aniqlashi (Chrome — Google, Safari — Apple). Bo'lmasa — klaviatura mikrofoni.
 const getSR = () => (typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null);
+// Ovozni yozib serverga (OpenAI, narxlar lug'ati bilan) yuborish — admin panelda kalit bo'lsa
+const canRecord = () => typeof window !== 'undefined' && Boolean(window.MediaRecorder && navigator.mediaDevices?.getUserMedia);
+const REC_TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'];
 const MAX_MS = 120000; // bitta yozuv 2 daqiqagacha
 const LANG_KEY = 'hp_dictate_lang';
 
@@ -35,6 +38,18 @@ export default function ListCalc({ onAdd, page = false }) {
   const timerRef = useRef(null);
   const indexRef = useRef(null);
   const quickRef = useRef(0);
+  const mediaRef = useRef(null); // MediaRecorder (server orqali aniqlash)
+  const cancelRef = useRef(false);
+  const [cloud, setCloud] = useState(false); // serverda OpenAI kaliti bor
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    if (!canRecord()) return;
+    fetch('/api/stt')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setCloud(Boolean(d?.enabled)))
+      .catch(() => {});
+  }, []);
 
   const finish = () => {
     wantRef.current = false;
@@ -45,11 +60,89 @@ export default function ListCalc({ onAdd, page = false }) {
   useEffect(
     () => () => {
       wantRef.current = false;
+      cancelRef.current = true;
       clearInterval(timerRef.current);
       recRef.current?.abort();
+      if (mediaRef.current?.state === 'recording') mediaRef.current.stop();
     },
     [],
   );
+
+  const appendText = (fin) => setText((s) => (s.trim() ? `${s.trim().replace(/,$/, '')}, ${fin}` : fin));
+
+  const startTimer = (stop) => {
+    startRef.current = Date.now();
+    setSecs(0);
+    clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      const s = Math.floor((Date.now() - startRef.current) / 1000);
+      setSecs(s);
+      if (s * 1000 >= MAX_MS) stop();
+    }, 500);
+  };
+
+  // Ovozni yozamiz, "to'xtatish"da serverga yuboramiz — OpenAI narxlardagi nomlarni bilib aniqlaydi
+  const record = async () => {
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    } catch (e) {
+      setMicNote(e?.name === 'NotAllowedError' || e?.name === 'SecurityError' ? 'denied' : 'error');
+      return;
+    }
+    const type = REC_TYPES.find((x) => window.MediaRecorder.isTypeSupported?.(x));
+    let mr;
+    try {
+      mr = new window.MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32000 });
+    } catch {
+      stream.getTracks().forEach((x) => x.stop());
+      setCloud(false);
+      setMicNote(getSR() ? 'micCloud' : 'keyboard');
+      return;
+    }
+    const chunks = [];
+    cancelRef.current = false;
+    mr.ondataavailable = (e) => {
+      if (e.data?.size) chunks.push(e.data);
+    };
+    mr.onstop = async () => {
+      stream.getTracks().forEach((x) => x.stop());
+      clearInterval(timerRef.current);
+      setListening(false);
+      mediaRef.current = null;
+      if (cancelRef.current) return;
+      const blob = new Blob(chunks, { type: mr.mimeType || type || 'audio/webm' });
+      if (blob.size < 1500) {
+        setMicNote('empty');
+        return;
+      }
+      setSending(true);
+      try {
+        const r = await fetch(`/api/stt?lang=${speech === 'uz' ? 'uz' : 'ru'}`, {
+          method: 'POST',
+          headers: { 'content-type': (blob.type || 'audio/webm').split(';')[0] },
+          body: blob,
+        });
+        const d = await r.json().catch(() => null);
+        if (!r.ok) throw new Error(d?.error || String(r.status));
+        const fin = String(d?.text ?? '').trim();
+        if (fin) appendText(fin);
+        else setMicNote('empty');
+      } catch {
+        // Keyingi bosishda telefonning o'z ovoz aniqlashi ishlaydi (bo'lsa)
+        if (getSR()) setCloud(false);
+        setMicNote(getSR() ? 'micCloud' : 'error');
+      } finally {
+        setSending(false);
+      }
+    };
+    mediaRef.current = mr;
+    mr.start(1000);
+    setListening(true);
+    startTimer(() => {
+      if (mr.state === 'recording') mr.stop();
+    });
+  };
 
   const chooseSpeech = (v) => {
     setSpeech(v);
@@ -102,7 +195,7 @@ export default function ListCalc({ onAdd, page = false }) {
           fin = raw.slice(prevFinal.length).trim();
         }
         prevFinal = raw;
-        if (fin) setText((s) => (s.trim() ? `${s.trim().replace(/,$/, '')}, ${fin}` : fin));
+        if (fin) appendText(fin);
       }
       setInterim(mid);
     };
@@ -142,12 +235,18 @@ export default function ListCalc({ onAdd, page = false }) {
   };
 
   const dictate = () => {
+    if (sending) return;
     if (listening) {
       wantRef.current = false;
-      recRef.current?.stop();
+      if (mediaRef.current?.state === 'recording') mediaRef.current.stop();
+      else recRef.current?.stop();
       return;
     }
     setMicNote('');
+    if (cloud && canRecord()) {
+      record();
+      return;
+    }
     if (!getSR()) {
       // Ovoz aniqlash yo'q (masalan, Telegram ichida) — klaviaturadagi mikrofonni ishlatish
       setMicNote('keyboard');
@@ -156,17 +255,10 @@ export default function ListCalc({ onAdd, page = false }) {
     }
     wantRef.current = true;
     quickRef.current = 0;
-    startRef.current = Date.now();
-    setSecs(0);
-    clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => {
-      const s = Math.floor((Date.now() - startRef.current) / 1000);
-      setSecs(s);
-      if (s * 1000 >= MAX_MS) {
-        wantRef.current = false;
-        recRef.current?.stop();
-      }
-    }, 500);
+    startTimer(() => {
+      wantRef.current = false;
+      recRef.current?.stop();
+    });
     try {
       listen();
       setListening(true);
@@ -266,7 +358,7 @@ export default function ListCalc({ onAdd, page = false }) {
         <Icon name="mic" className="text-primary" /> {t(L.title)}
       </label>
       <p className="mb-3 text-body-sm text-on-surface-variant">{t(L.hint)}</p>
-      {getSR() && (
+      {(getSR() || (cloud && canRecord())) && (
         <div className="mb-3 flex flex-wrap items-center gap-2 text-body-sm text-on-surface-variant">
           <span>{t(L.speechLang)}</span>
           {[
@@ -276,7 +368,7 @@ export default function ListCalc({ onAdd, page = false }) {
             <button
               key={v}
               type="button"
-              disabled={listening}
+              disabled={listening || sending}
               onClick={() => chooseSpeech(v)}
               aria-pressed={speech === v}
               className={`rounded-full px-3 py-1 font-ui text-label-md ${
@@ -291,20 +383,27 @@ export default function ListCalc({ onAdd, page = false }) {
       <button
         type="button"
         onClick={dictate}
+        disabled={sending}
         aria-pressed={listening}
-        className={`mb-3 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-ui text-label-lg shadow-sm transition-colors sm:w-auto ${
+        className={`mb-3 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-ui text-label-lg shadow-sm transition-colors disabled:opacity-70 sm:w-auto ${
           listening ? 'animate-pulse bg-error text-on-error' : 'bg-primary text-on-primary hover:bg-primary-container'
         }`}
       >
-        <Icon name={listening ? 'stop_circle' : 'mic'} size={22} />{' '}
-        {listening ? t(L.listening, { s: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` }) : t(L.dictate)}
+        <Icon name={sending ? 'hourglass_top' : listening ? 'stop_circle' : 'mic'} size={22} />{' '}
+        {sending
+          ? t(L.sending)
+          : listening
+            ? t(mediaRef.current ? L.recording : L.listening, { s: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` })
+            : t(L.dictate)}
       </button>
-      {listening && <p className="mb-2 text-body-sm text-on-surface-variant">{t(L.tip)}</p>}
+      {listening && <p className="mb-2 text-body-sm text-on-surface-variant">{t(mediaRef.current ? L.recTip : L.tip)}</p>}
       {interim && <p className="mb-2 text-body-sm italic text-on-surface-variant">{interim}…</p>}
       {micNote && (
         <p className="mb-2 flex items-start gap-2 rounded-xl bg-surface-container-low px-3 py-2 text-body-sm text-on-surface" role="status">
           <Icon name="info" size={18} className="mt-px text-primary" />
-          {t(micNote === 'denied' ? L.micDenied : micNote === 'keyboard' ? L.micKeyboard : L.micError)}
+          {t(
+            { denied: L.micDenied, keyboard: L.micKeyboard, empty: L.micEmpty, micCloud: L.micCloud }[micNote] || L.micError,
+          )}
         </p>
       )}
       <div className="relative">

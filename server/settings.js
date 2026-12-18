@@ -11,6 +11,11 @@ export const MODELS = [
   { value: 'claude-opus-5-5', label: 'Claude Opus 5.5 — eng kuchli, eng qimmat' },
 ];
 
+export const STT_MODELS = [
+  { value: 'gpt-4o-mini-transcribe', label: 'gpt-4o-mini-transcribe — arzon (tavsiya)' },
+  { value: 'gpt-4o-transcribe', label: 'gpt-4o-transcribe — aniqroq, ~2 barobar qimmat' },
+];
+
 export const SETTINGS = [
   { key: 'ai.enabled', group: 'ai', label: 'AI yordamchi yoqilgan', type: 'bool', default: 'true' },
   { key: 'ai.api_key', group: 'ai', label: 'Anthropic API kaliti', type: 'secret', hint: 'console.anthropic.com → API Keys' },
@@ -33,6 +38,11 @@ export const SETTINGS = [
   { key: 'rx.per_device', group: 'rx', label: 'Bitta odam (qurilma) kuniga nechta surat yubora oladi', type: 'int', default: '1', hint: 'AI javob bermasa yoki suratda tahlil topilmasa, surat hisobga olinmaydi (lekin jami urinishlar — bu sonning 3 barobaridan oshmaydi).' },
   { key: 'rx.daily_limit', group: 'rx', label: 'Butun sayt boʻyicha kunlik chegara (AI soʻrovlari)', type: 'int', default: '30', hint: 'Har bir yuborilgan surat hisoblanadi (tahlil topilmaganlari ham). Oshib ketsa, ertagacha “bugungi limit tugadi” deydi. Sonnet bilan 30 surat ≈ 12 sent/kun — oyiga 3,6 $ dan oshmaydi.' },
   { key: 'rx.gemini_key', group: 'rx', label: 'Google Gemini API kaliti (sinov uchun)', type: 'secret', hint: 'aistudio.google.com → Get API key. Hozircha faqat Gemini bilan solishtirish sinovi uchun; saytdagi tugma Claude bilan ishlaydi. Bemor suratlari uchun pullik (billing yoqilgan) kalit kerak — bepul kalitda Google maʼlumotdan oʻqitish uchun foydalanishi mumkin.' },
+
+  { key: 'stt.enabled', group: 'stt', label: '“Diktovka” tugmasi ovozni OpenAI orqali tanisin', type: 'bool', default: 'true', hint: 'Kalkulyator (/kalkulyator) va Narxlar boʻlimidagi “Диктовать” tugmasi. Kalit boʻlmasa, oʻchirilsa yoki xato boʻlsa — telefonning bepul ovoz aniqlashi ishlaydi. Ovoz saqlanmaydi. Bemor ism-familiyasini aytmang.' },
+  { key: 'stt.api_key', group: 'stt', label: 'OpenAI API kaliti', type: 'secret', hint: 'platform.openai.com → API keys → Create new secret key. n8n dagi kalitdan alohida oching (nomi masalan hayotplus-dictation). Settings → Limits da oylik chegara qoʻying (masalan 5 $).' },
+  { key: 'stt.model', group: 'stt', label: 'Model', type: 'select', options: STT_MODELS, default: 'gpt-4o-mini-transcribe' },
+  { key: 'stt.daily_limit', group: 'stt', label: 'Butun sayt boʻyicha kunlik chegara (diktovkalar soni)', type: 'int', default: '200', hint: 'Bitta diktovka (~20 soniya) ≈ 0,1–0,2 sent. Oshib ketsa, ertagacha telefonning bepul ovoz aniqlashi ishlaydi.' },
 
   { key: 'bot.enabled', group: 'bot', label: 'Natijalar boti yoqilgan (saytda “Telegram’ga yuborish” tugmasi)', type: 'bool', default: 'false' },
   { key: 'bot.username', group: 'bot', label: 'Bot nomi (@ belgisisiz)', type: 'text', hint: 'Masalan: hayotplus_natija_bot' },
